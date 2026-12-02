@@ -109,6 +109,10 @@ export const metadata: Metadata = {
       '3YLBw-7OT0A8qI0f_LeVIcRWTIbvz13_tIUV2BCZuaQ',
     ],
   },
+  // Pinterest website claim (Settings → Claimed external accounts).
+  other: {
+    'p:domain_verify': '23b2b125730b334f1a4412862a087fe6',
+  },
 }
 
 export const viewport: Viewport = {
