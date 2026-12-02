@@ -7,3 +7,6 @@ scripts/cache/
 !.env.local.example
 .DS_Store
 dist/
+
+# Raw Livery Designer captures (pins are rendered from them into public/pins/)
+scripts/pinterest/livery-shots/

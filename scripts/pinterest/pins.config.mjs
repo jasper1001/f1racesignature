@@ -11,12 +11,14 @@ export const BOARDS = {
   race: 'F1 Racing Line Posters',
   game: 'F1 Games & Quizzes',
   article: 'Formula 1 Explained',
+  livery: 'F1 Livery Designs',
 }
 
 export const KEYWORDS = {
   race: 'f1 poster, formula 1 wall art, f1 racing line, f1 telemetry, motorsport art, f1 gifts',
   game: 'f1 games, formula 1 quiz, f1 trivia, free online games, f1 fans',
   article: 'formula 1, f1 explained, f1 history, motorsport, f1 fans',
+  livery: 'f1 livery, f1 livery design, custom f1 car, f1 car design, formula 1 car, f1 fans',
 }
 
 /** Pin headline + the real circuit drawn on each game's pin. Keys are registry ids. */
@@ -58,3 +60,26 @@ export const ARTICLE_LAP = {
   'what-do-f1-sector-colours-mean': 'leclerc_australia_2022',
   'beginner-guide-to-f1': 'norris_australia_2025',
 }
+
+/**
+ * Livery Designer renders for the livery pins (capture-liveries.mjs shoots these
+ * from the live designer). `preset` and `pattern` are the designer's button labels;
+ * avoid the "Carbon" pattern, whose label clashes with the Carbon preset.
+ */
+export const LIVERY_SHOTS = [
+  { id: 'scarlet', preset: 'Scarlet', hook: 'Classic scarlet red' },
+  { id: 'papaya', preset: 'Papaya', hook: 'Papaya orange and blue' },
+  { id: 'silver-arrow', preset: 'Silver Arrow', hook: 'Black, silver and teal' },
+  { id: 'midnight', preset: 'Midnight', hook: 'Midnight blue, red and gold' },
+  { id: 'racing-green', preset: 'Racing Green', hook: 'British racing green' },
+  { id: 'carbon', preset: 'Carbon', hook: 'Matte carbon fibre' },
+  { id: 'inferno', preset: 'Inferno', hook: 'Black with orange flames' },
+  { id: 'le-mans', preset: 'Le Mans', hook: 'Le Mans racing stripes' },
+  { id: 'papaya-chevrons', preset: 'Papaya', pattern: 'Chevrons', hook: 'Papaya with chevrons' },
+  { id: 'midnight-lightning', preset: 'Midnight', pattern: 'Lightning', hook: 'Midnight with lightning bolts' },
+  { id: 'green-camo', preset: 'Racing Green', pattern: 'Camo', hook: 'Racing green camo' },
+  { id: 'silver-hex', preset: 'Silver Arrow', pattern: 'Hexagons', hook: 'Silver arrow hexagons' },
+]
+
+/** CC BY 4.0 credit for the 3D car model, required wherever its renders appear. */
+export const MODEL_CREDIT = '3D model: "Formula 1 2022 Car" by luis.adrian.villagrana (Sketchfab), CC BY 4.0'

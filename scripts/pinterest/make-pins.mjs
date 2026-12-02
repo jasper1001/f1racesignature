@@ -5,6 +5,7 @@
  *   • race    — one racing-line poster per legendary lap (public/data/races.json) → /race/{id}
  *   • game    — one per mini-game in lib/games/registry.ts → /games/{id}
  *   • article — one per blog article in lib/articles.ts → /blog/{slug}
+ *   • livery  — 3D renders from the Livery Designer (run capture-liveries.mjs first) → /games/livery-designer
  *
  *   node scripts/pinterest/make-pins.mjs [--types race,game,article] [--ids a,b] [--csv file.csv]
  *                                        [--start 2026-12-03T00:00:00Z] [--per-day 3 | --hours 12,17,22]
@@ -13,14 +14,14 @@
  * must be pushed and deployed before the CSV is uploaded: Pinterest downloads them by URL.
  * The CSV goes to scripts/pinterest/pinterest-bulk.csv by default.
  */
-import { mkdirSync, readFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { createJiti } from 'jiti'
 import {
-  HERE, OUT_DIR, RED, ROOT, SITE, SLOT_HOURS_UTC, FAST, MID, SLOW,
+  HERE, OUT_DIR, RED, ROOT, SITE, SLOT_HOURS_UTC, FAST, MID, SLOW, W,
   arg, defaultStart, esc, footer, lapSvg, openBrowser, schedule, shoot, sizeFor, trackSvg, writeCsv,
 } from './pin-kit.mjs'
-import { ARTICLE_LAP, BOARDS, GAMES as GAME_PINS, KEYWORDS } from './pins.config.mjs'
+import { ARTICLE_LAP, BOARDS, GAMES as GAME_PINS, KEYWORDS, LIVERY_SHOTS, MODEL_CREDIT } from './pins.config.mjs'
 
 const json = (p) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'))
 const jiti = createJiti(import.meta.url, { alias: { '@': ROOT } })
@@ -129,10 +130,49 @@ function articlePin(article, i) {
   }
 }
 
+// Livery pins sit on the designer's cream studio backdrop, so the dark-on-light copy here is deliberate.
+const LIVERY_HEADLINES = ['Design your own F1 livery', 'Paint a real F1 car in 3D', 'Which livery would you race?', 'Build your dream F1 car']
+const INK = '#1a1712'
+
+function liveryPin(shot, i) {
+  const file = join(HERE, 'livery-shots', `${shot.id}.png`)
+  if (!existsSync(file)) throw new Error(`no render for ${shot.id}: run node scripts/pinterest/capture-liveries.mjs first`)
+  const src = `data:image/png;base64,${readFileSync(file).toString('base64')}`
+  const headline = LIVERY_HEADLINES[i % LIVERY_HEADLINES.length]
+  const fade = 'linear-gradient(180deg,transparent 0,#000 16%,#000 84%,transparent 100%)'
+  const html = `
+    <div style="position:absolute;inset:0;background:linear-gradient(180deg,#f6f3ec 0%,#ebe5d8 55%,#dcd4c3 100%)"></div>
+    <div class="toprule"></div><div class="brand mono" style="color:${INK}">F1RACESIGNATURE</div>
+    <div style="position:absolute;top:128px;left:0;right:0;text-align:center"><span class="kicker mono" style="border:3px solid ${RED};color:${INK}">Free 3D livery designer</span></div>
+    <div class="fit" data-fit style="position:absolute;top:214px;left:64px;right:64px;height:230px;display:flex;align-items:center;justify-content:center;text-align:center">
+      <div class="display" style="color:${INK};font-size:${sizeFor(headline, 104, 78, 1.6, 20)}px">${esc(headline)}</div>
+    </div>
+    <div style="position:absolute;top:440px;left:0;width:${W}px;height:700px;overflow:hidden;-webkit-mask-image:${fade};mask-image:${fade}">
+      <img src="${src}" style="position:absolute;left:0;top:-135px;width:1000px">
+    </div>
+    <div class="fit" data-fit style="position:absolute;top:1150px;left:64px;right:64px;height:90px;display:flex;align-items:center;justify-content:center;text-align:center">
+      <div style="color:${INK};font-size:40px;font-weight:800">Livery: ${esc(shot.hook)}</div>
+    </div>
+    <div class="mono" style="position:absolute;top:1252px;left:0;right:0;text-align:center;font-size:23px;font-weight:800;letter-spacing:.12em;color:${RED}">7 PAINT ZONES · 10 PATTERNS · 3 FINISHES</div>
+    <div style="position:absolute;top:1318px;left:40px;right:40px;text-align:center;font-size:17px;font-weight:600;color:#4a4337">${esc(MODEL_CREDIT)}</div>
+    ${footer('Design yours free →')}`
+  return {
+    id: shot.id,
+    html,
+    title: `${shot.hook} F1 Livery | Design Your Own F1 Car in 3D`,
+    description:
+      `A ${shot.hook.toLowerCase()} livery made in the free 3D Livery Designer on F1RaceSignature. Paint seven zones of a 2022-spec F1 car, ` +
+      `choose gloss, matte or metallic, add stripes, flames, camo or lightning, then spin it in 3D and save it. No sign-up. ${MODEL_CREDIT}.`,
+    link: `${SITE}/games/livery-designer?${utm('livery', shot.id)}`,
+    keywords: KEYWORDS.livery,
+  }
+}
+
 const SOURCES = {
   race: () => RACES.map(racePin),
   game: () => GAMES.map(gamePin),
   article: () => ARTICLES.map(articlePin),
+  livery: () => LIVERY_SHOTS.map(liveryPin),
 }
 
 /** Spreads each type evenly through the schedule (no week of nothing but posters). */
@@ -145,7 +185,7 @@ function interleave(groups) {
 
 async function main() {
   mkdirSync(OUT_DIR, { recursive: true })
-  const types = (arg('--types') ?? 'race,game,article').split(',')
+  const types = (arg('--types') ?? 'race,game,article,livery').split(',')
   const only = arg('--ids')?.split(',')
   const groups = types.map((type) => {
     if (!SOURCES[type]) throw new Error(`unknown type ${type}`)
