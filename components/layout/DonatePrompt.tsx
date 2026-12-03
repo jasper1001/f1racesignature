@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { usePathname } from 'next/navigation'
 import { Analytics } from '@/lib/analytics'
 import { KOFI_URL } from '@/lib/site'
 import { CONSENT_SET_EVENT, hasAnsweredConsent } from '@/components/layout/CookieBanner'
@@ -33,6 +34,7 @@ function markSeen() {
 }
 
 export function DonatePrompt() {
+  const pathname = usePathname()
   const [open, setOpen] = useState(false)
   const [visible, setVisible] = useState(false)
   const primaryRef = useRef<HTMLAnchorElement>(null)
@@ -53,10 +55,18 @@ export function DonatePrompt() {
     }
 
     let timer: number | undefined
+    // Never on the shop: Amazon's rules forbid placing a cause/fundraiser
+    // next to its products (Program Policies §6(d)).
+    const onShop = () => window.location.pathname.startsWith('/shop')
     const tryShow = () => {
-      if (count < INTERACTION_THRESHOLD || !hasAnsweredConsent() || timer) return
+      if (count < INTERACTION_THRESHOLD || !hasAnsweredConsent() || timer || onShop()) return
       document.removeEventListener('click', onClick, { capture: true })
       timer = window.setTimeout(() => {
+        if (onShop()) {
+          timer = undefined
+          document.addEventListener('click', onClick, { capture: true })
+          return
+        }
         setOpen(true)
         Analytics.donatePromptShown(count)
       }, SHOW_DELAY_MS)
@@ -117,7 +127,7 @@ export function DonatePrompt() {
     setOpen(false)
   }
 
-  if (!open) return null
+  if (!open || pathname?.startsWith('/shop')) return null
 
   return (
     <div

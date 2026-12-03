@@ -194,6 +194,13 @@ export function NextRaceHero({ race, round, totalRounds, facts, trackTz, posterH
                 Full schedule
                 <ArrowRightIcon size={14} strokeWidth={1.5} />
               </Link>
+              <Link
+                href="/shop"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/5 text-white text-sm font-medium border border-white/10 hover:bg-white/8 transition-colors"
+              >
+                The Paddock Shop
+                <ArrowRightIcon size={14} strokeWidth={1.5} />
+              </Link>
             </div>
           </div>
 

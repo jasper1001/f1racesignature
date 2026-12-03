@@ -52,6 +52,7 @@ export function Footer() {
                 <Link href="/blog" className="text-white/65 hover:text-white transition-colors">Blog</Link>
                 <Link href="/garage" className="text-white/65 hover:text-white transition-colors">My Garage</Link>
                 <Link href="/predictions" className="text-white/65 hover:text-white transition-colors">Predictions</Link>
+                <Link href="/shop" className="text-white/65 hover:text-white transition-colors">The Paddock Shop</Link>
               </div>
             </div>
             <div className="flex flex-col gap-2">

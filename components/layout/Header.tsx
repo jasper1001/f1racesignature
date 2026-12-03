@@ -31,6 +31,7 @@ const NAV_LINKS: { href: string; label: string; badge?: string }[] = [
   { href: '/predictions', label: 'Predictions' },
   { href: '/schedule', label: 'Schedule' },
   { href: '/calendar', label: 'Calendar' },
+  { href: '/shop', label: 'Shop' },
 ]
 
 export function Header() {
