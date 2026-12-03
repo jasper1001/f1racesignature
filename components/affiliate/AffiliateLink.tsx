@@ -21,7 +21,10 @@ export function AffiliateLink({
       target="_blank"
       rel={AFFILIATE_REL}
       data-track={`affiliate:${product.id}`}
-      className={className}
+      // `relative` keeps the absolutely positioned sr-only note inside the link.
+      // Without it the note is placed against the page, so inside a scrolling
+      // panel (Studio sidebar, shop slider) it stretched the page with blank space.
+      className={`relative ${className ?? ''}`}
       onClick={() =>
         Analytics.affiliateClick({ product: product.id, placement, team: product.team })
       }

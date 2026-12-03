@@ -84,6 +84,16 @@ export function Sidebar({ drivers, races, mobile = false }: SidebarProps) {
           </div>
         </Section>
 
+        {/* Deal card sits right under the driver it follows, visible without scrolling */}
+        <DealCard
+          placement="studio_panel"
+          seed={selectedDriverId ?? 'studio'}
+          driverId={selectedDriverId ?? undefined}
+          team={teamSlugFromName(selectedDriver?.team)}
+          layout="stacked"
+          tone="dark"
+        />
+
         {/* Race */}
         <Section title="Race">
           <div className="space-y-1">
@@ -204,14 +214,6 @@ export function Sidebar({ drivers, races, mobile = false }: SidebarProps) {
           </div>
         </Section>
 
-        <DealCard
-          placement="studio_panel"
-          seed={selectedDriverId ?? 'studio'}
-          driverId={selectedDriverId ?? undefined}
-          team={teamSlugFromName(selectedDriver?.team)}
-          layout="stacked"
-          tone="dark"
-        />
       </div>
     </aside>
   )
