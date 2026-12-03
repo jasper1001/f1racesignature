@@ -5,8 +5,10 @@ import { pickRandomProduct, TEAM_META, teamLabel, type AffiliateProduct } from '
 import { Analytics } from '@/lib/analytics'
 
 // In-content affiliate ad for game pages — a horizontal card placed in the normal
-// page flow (one below the hero, one above the footer). Mobile/tablet only
-// (xl:hidden); on desktop the FloatingAffiliateAd side rail covers this instead.
+// page flow (one below the hero, one above the footer), on every screen size.
+// Amazon requires the Associates disclosure to be clear and prominent, so it sits
+// directly under the card. (The old floating rail was removed: Amazon's policies
+// ban Special Links in pop-ups / layer ads.)
 //
 // A random product is chosen on mount (client-only) so the ad rotates per load,
 // then it keeps auto-rotating to another random product every ROTATE_MS while on
@@ -47,7 +49,7 @@ export function InlineAffiliateAd({
   const label = teamLabel(product.team)
 
   return (
-    <div className="xl:hidden px-4 py-6" data-section="affiliate-inline">
+    <aside className="px-4 py-6" data-section="affiliate-inline" aria-label="Sponsored deal">
       <a
         href={product.affiliateUrl}
         target="_blank"
@@ -94,9 +96,13 @@ export function InlineAffiliateAd({
             <svg width="11" height="11" viewBox="0 0 14 14" fill="none">
               <path d="M3 7h8M8 4l3 3-3 3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
+            <span className="sr-only">(paid link, opens in a new tab)</span>
           </span>
         </span>
       </a>
-    </div>
+      <p className="mx-auto mt-2 max-w-md text-center text-[11px] leading-snug text-[#1a1712]">
+        As an Amazon Associate we earn from qualifying purchases.
+      </p>
+    </aside>
   )
 }
