@@ -37,7 +37,7 @@ export default function PrivacyPage() {
           >
             Privacy Policy
           </h1>
-          <p className="text-white/65 text-sm">Last updated: June 2026</p>
+          <p className="text-white/65 text-sm">Last updated: December 2026</p>
         </div>
 
         <div className="max-w-3xl mx-auto px-6 py-16 space-y-12">
@@ -246,7 +246,18 @@ export default function PrivacyPage() {
             </p>
           </Section>
 
-          <Section title="10. Changes to This Policy">
+          <Section title="10. Affiliate links">
+            <p>
+              Some pages show products from Amazon. These are paid links: as an Amazon Associate,
+              F1RaceSignature earns from qualifying purchases. The links are plain links and images,
+              with no Amazon tracking code on our pages. When you click one, Amazon records the click
+              and sets its own cookies on amazon.com under Amazon&apos;s privacy notice. We count clicks
+              in Google Analytics (which product, and where on the page it was); Google Analytics only
+              uses cookies if you&apos;ve accepted analytics cookies.
+            </p>
+          </Section>
+
+          <Section title="11. Changes to This Policy">
             <p>
               We may update this Privacy Policy from time to time. The &quot;last updated&quot; date at the top
               of this page reflects the most recent revision. We encourage you to review this page
@@ -255,7 +266,7 @@ export default function PrivacyPage() {
             </p>
           </Section>
 
-          <Section title="11. Contact">
+          <Section title="12. Contact">
             <p>
               If you have any questions about this Privacy Policy or wish to exercise your data rights,
               please contact us at{' '}

@@ -36,7 +36,7 @@ export default function CookiesPage() {
           >
             Cookie Policy
           </h1>
-          <p className="text-white/65 text-sm">Last updated: June 2026</p>
+          <p className="text-white/65 text-sm">Last updated: December 2026</p>
         </div>
 
         <div className="max-w-3xl mx-auto px-6 py-16 space-y-12">
@@ -141,6 +141,11 @@ export default function CookiesPage() {
               platforms in a new window using a standard sharer URL — no tracking pixel or cookie is
               set on our site. However, once you land on Facebook or X their own cookie and tracking
               policies apply.
+            </p>
+            <p>
+              <strong className="text-[#aaaaaa]">Note on affiliate links:</strong> Affiliate links to
+              Amazon don&apos;t set cookies on this site. Amazon may set cookies on amazon.com after you
+              click through.
             </p>
           </Section>
 
