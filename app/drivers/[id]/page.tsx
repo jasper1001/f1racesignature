@@ -7,6 +7,8 @@ import { getAllDrivers, getDriver, getRacesForDriver } from '@/lib/serverData'
 import { getDriverCareer } from '@/lib/driverCareer'
 import { getTeamTransfers } from '@/lib/driverTeams'
 import { TeamTransferDiagram } from '@/components/drivers/TeamTransferDiagram'
+import { DealCard } from '@/components/affiliate/DealCard'
+import { teamSlugFromName } from '@/lib/affiliateProducts'
 
 export function generateStaticParams() {
   return getAllDrivers().map((d) => ({ id: d.id }))
@@ -159,6 +161,18 @@ export default async function DriverPage({ params }: { params: Promise<{ id: str
               .
             </p>
           )}
+        </div>
+
+        {/* Sponsored deal: the driver's / team's product, else a featured one */}
+        <div className="max-w-5xl mx-auto px-6 pb-8">
+          <DealCard
+            placement="driver_page"
+            seed={driver.id}
+            driverId={driver.id}
+            team={teamSlugFromName(driver.team)}
+            layout="row"
+            tone="dark"
+          />
         </div>
 
         {/* Team transfer timeline */}

@@ -3,6 +3,8 @@
 import { useStudioStore } from '@/lib/store'
 import { THEMES, VIZ_MODES, EXPORT_FORMATS } from '@/lib/themes'
 import { Analytics } from '@/lib/analytics'
+import { teamSlugFromName } from '@/lib/affiliateProducts'
+import { DealCard } from '@/components/affiliate/DealCard'
 import type { Driver, Race, VizMode, ArtTheme, ExportFormat } from '@/lib/types'
 
 interface SidebarProps {
@@ -26,6 +28,7 @@ export function Sidebar({ drivers, races, mobile = false }: SidebarProps) {
   } = useStudioStore()
 
   const driverRaces = races.filter((r) => r.driverId === selectedDriverId)
+  const selectedDriver = drivers.find((d) => d.id === selectedDriverId)
 
   const handleDriverSelect = (driverId: string) => {
     Analytics.driverSelected(driverId)
@@ -200,6 +203,15 @@ export function Sidebar({ drivers, races, mobile = false }: SidebarProps) {
             })}
           </div>
         </Section>
+
+        <DealCard
+          placement="studio_panel"
+          seed={selectedDriverId ?? 'studio'}
+          driverId={selectedDriverId ?? undefined}
+          team={teamSlugFromName(selectedDriver?.team)}
+          layout="stacked"
+          tone="dark"
+        />
       </div>
     </aside>
   )
