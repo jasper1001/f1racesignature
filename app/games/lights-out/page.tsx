@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
-import { DealCard } from '@/components/affiliate/DealCard'
+import { GameDealsBottom, GameDealsTop } from '@/components/affiliate/GameDeals'
 import { LeaderboardView } from '@/components/games/LeaderboardView'
 import { GameAbout } from '@/components/games/GameAbout'
 import { LightsOutGame } from '@/components/games/LightsOutGame'
@@ -100,7 +100,7 @@ export default function LightsOutPage() {
           </p>
         </div>
 
-        <div className="px-4 py-6"><DealCard placement="game_top" seed="lights-out" tone="light" /></div>
+        <GameDealsTop seed="lights-out" width="5xl" />
 
 
         <div className="max-w-5xl mx-auto px-6 py-12">
@@ -134,7 +134,7 @@ export default function LightsOutPage() {
             "The five red lights go out and the race starts — your reaction time from that instant is what separates a good launch from a jumped start. This game measures exactly that: watch the lights, react the moment they go dark, and see your time in milliseconds.",
             "The scale on the right is calibrated against real F1 driver reaction data, so a result in the 'F1 Driver Level' band isn't a participation trophy — it's genuinely competitive with what happens on the grid before lights out.",
           ]}
-        /><div className="px-4 py-6"><DealCard placement="game_bottom" seed="lights-out" slot={1} tone="light" /></div>
+        /><GameDealsBottom seed="lights-out" width="5xl" />
       </main>
       <Footer />
     </>

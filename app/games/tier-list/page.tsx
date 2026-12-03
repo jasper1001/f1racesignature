@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
-import { DealCard } from '@/components/affiliate/DealCard'
+import { GameDealsBottom, GameDealsTop } from '@/components/affiliate/GameDeals'
 import { TierListGame } from '@/components/games/TierListGame'
 import { GameAbout } from '@/components/games/GameAbout'
 
@@ -94,7 +94,7 @@ export default function TierListPage() {
           </p>
         </div>
 
-        <div className="px-4 py-6"><DealCard placement="game_top" seed="tier-list" tone="light" /></div>
+        <GameDealsTop seed="tier-list" width="2xl" />
 
 
         <div className="max-w-2xl mx-auto px-4 py-12">
@@ -109,7 +109,7 @@ export default function TierListPage() {
             "Drag drivers, teams and circuits into S-through-D tiers and build the ranking you'd actually defend in an argument. There's no single correct answer here — it's a tool for settling (or starting) the debates every F1 fan has an opinion on.",
             "Rank by era, by current form, by all-time greatness — whatever axis you're arguing. Once it's built, it's yours to save and share, so the ranking becomes something to compare against a friend's rather than just a private list.",
           ]}
-        /><div className="px-4 py-6"><DealCard placement="game_bottom" seed="tier-list" slot={1} tone="light" /></div>
+        /><GameDealsBottom seed="tier-list" width="2xl" />
       </main>
       <Footer />
     </>

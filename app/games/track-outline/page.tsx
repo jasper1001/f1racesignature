@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
-import { DealCard } from '@/components/affiliate/DealCard'
+import { GameDealsBottom, GameDealsTop } from '@/components/affiliate/GameDeals'
 import { LeaderboardView } from '@/components/games/LeaderboardView'
 import { GameAbout } from '@/components/games/GameAbout'
 import { TrackOutlineGame } from '@/components/games/TrackOutlineGame'
@@ -100,7 +100,7 @@ export default function TrackOutlinePage() {
           </p>
         </div>
 
-        <div className="px-4 py-6"><DealCard placement="game_top" seed="track-outline" tone="light" /></div>
+        <GameDealsTop seed="track-outline" width="5xl" />
 
 
         <div className="max-w-5xl mx-auto px-6 py-12">
@@ -116,7 +116,7 @@ export default function TrackOutlinePage() {
             "A circuit shown as nothing but a silhouette — no landmarks, no braking zones marked, no corner names. Just the outline every Grand Prix layout ultimately reduces to, and the task of matching it to a name from a shortlist of options.",
             "Distinctive tracks like Silverstone's high-speed sweeps or Suzuka's crossover give themselves away quickly. Tighter, more generic street or purpose-built layouts are where this actually gets hard — the kind of circuits that look similar in outline but race completely differently in person.",
           ]}
-        /><div className="px-4 py-6"><DealCard placement="game_bottom" seed="track-outline" slot={1} tone="light" /></div>
+        /><GameDealsBottom seed="track-outline" width="5xl" />
       </main>
       <Footer />
     </>

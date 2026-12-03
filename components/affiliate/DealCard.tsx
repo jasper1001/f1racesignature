@@ -19,7 +19,13 @@ import { ProductImage } from './ProductImage'
 // Map so every card sharing a seed (e.g. both slots on a game page) agrees and
 // never shows the same product twice.
 
-export type DealPlacement = 'driver_page' | 'studio_panel' | 'game_top' | 'game_bottom'
+export type DealPlacement =
+  | 'driver_page'
+  | 'studio_panel'
+  | 'game_top'
+  | 'game_bottom'
+  | 'game_side_left'
+  | 'game_side_right'
 
 const offsets = new Map<string, number>()
 const noopSubscribe = () => () => {}

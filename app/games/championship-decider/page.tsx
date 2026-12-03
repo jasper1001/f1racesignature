@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
-import { DealCard } from '@/components/affiliate/DealCard'
+import { GameDealsBottom, GameDealsTop } from '@/components/affiliate/GameDeals'
 import { LeaderboardView } from '@/components/games/LeaderboardView'
 import { GameAbout } from '@/components/games/GameAbout'
 import { ChampionshipDeciderGame } from '@/components/games/ChampionshipDeciderGame'
@@ -100,7 +100,7 @@ export default function ChampionshipDeciderPage() {
           </p>
         </div>
 
-        <div className="px-4 py-6"><DealCard placement="game_top" seed="championship-decider" tone="light" /></div>
+        <GameDealsTop seed="championship-decider" width="5xl" />
 
 
         <div className="max-w-5xl mx-auto px-6 py-12">
@@ -116,7 +116,7 @@ export default function ChampionshipDeciderPage() {
             "Championship Decider drops you into a real season-finale scenario — the points gap, the tyre options, the weather — and asks the question a pit wall actually has to answer under pressure: what call wins the title?",
             "Each scenario is drawn from an actual title fight, so the trade-offs aren't invented — they're the same ones that decided real championships. It's less a trivia quiz than a strategy call, testing whether you'd have made the same read a title-winning pit wall did.",
           ]}
-        /><div className="px-4 py-6"><DealCard placement="game_bottom" seed="championship-decider" slot={1} tone="light" /></div>
+        /><GameDealsBottom seed="championship-decider" width="5xl" />
       </main>
       <Footer />
     </>

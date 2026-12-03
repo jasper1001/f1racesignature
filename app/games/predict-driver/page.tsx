@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
-import { DealCard } from '@/components/affiliate/DealCard'
+import { GameDealsBottom, GameDealsTop } from '@/components/affiliate/GameDeals'
 import { LeaderboardView } from '@/components/games/LeaderboardView'
 import { GameAbout } from '@/components/games/GameAbout'
 import { PredictDriverGame } from '@/components/games/PredictDriverGame'
@@ -99,7 +99,7 @@ export default function PredictDriverPage() {
           </p>
         </div>
 
-        <div className="px-4 py-6"><DealCard placement="game_top" seed="predict-driver" tone="light" /></div>
+        <GameDealsTop seed="predict-driver" width="6xl" />
 
 
         <div className="max-w-6xl mx-auto px-4 py-12">
@@ -115,7 +115,7 @@ export default function PredictDriverPage() {
             "A season is described through its shape — results trending a certain way, team form, a driver on the rise or fading — and the challenge is naming who it belongs to before the reveal. It rewards reading a season's story, not just memorizing final standings.",
             "Some rounds are recent enough to be fresh in memory; others reach back to seasons whose shape only makes sense once you remember the wider context of who was competitive that year and who wasn't.",
           ]}
-        /><div className="px-4 py-6"><DealCard placement="game_bottom" seed="predict-driver" slot={1} tone="light" /></div>
+        /><GameDealsBottom seed="predict-driver" width="6xl" />
       </main>
       <Footer />
     </>

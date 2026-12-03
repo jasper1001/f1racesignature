@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
-import { DealCard } from '@/components/affiliate/DealCard'
+import { GameDealsBottom, GameDealsTop } from '@/components/affiliate/GameDeals'
 import { LeaderboardView } from '@/components/games/LeaderboardView'
 import { GameAbout } from '@/components/games/GameAbout'
 import { CareerPathGame } from '@/components/games/CareerPathGame'
@@ -95,7 +95,7 @@ export default function CareerPathPage() {
           </p>
         </div>
 
-        <div className="px-4 py-6"><DealCard placement="game_top" seed="career-path" tone="light" /></div>
+        <GameDealsTop seed="career-path" width="2xl" />
 
 
         <div className="max-w-2xl mx-auto px-4 py-12">
@@ -111,7 +111,7 @@ export default function CareerPathPage() {
             "Career Path strips a driver down to the one thing that never lies about who they are: the teams they've raced for, revealed one at a time in order. No photos, no names, no liveries — just the sequence of garages a career passed through, from junior-team debutant to wherever they ended up.",
             "It rewards a different kind of F1 knowledge than a stats quiz does — the ability to trace a career arc from a short list of team names alone. Some paths are obvious after one team. Others stay ambiguous for four or five, especially for drivers who bounced between midfield seats before finding a home.",
           ]}
-        /><div className="px-4 py-6"><DealCard placement="game_bottom" seed="career-path" slot={1} tone="light" /></div>
+        /><GameDealsBottom seed="career-path" width="2xl" />
       </main>
       <Footer />
     </>

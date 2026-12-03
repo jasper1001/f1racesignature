@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
-import { DealCard } from '@/components/affiliate/DealCard'
+import { GameDealsBottom, GameDealsTop } from '@/components/affiliate/GameDeals'
 import { LeaderboardView } from '@/components/games/LeaderboardView'
 import { GameAbout } from '@/components/games/GameAbout'
 import { HigherLowerGame } from '@/components/games/HigherLowerGame'
@@ -99,7 +99,7 @@ export default function HigherLowerPage() {
           </p>
         </div>
 
-        <div className="px-4 py-6"><DealCard placement="game_top" seed="higher-lower" tone="light" /></div>
+        <GameDealsTop seed="higher-lower" width="4xl" />
 
 
         <div className="max-w-4xl mx-auto px-4 py-12">
@@ -115,7 +115,7 @@ export default function HigherLowerPage() {
             "Two drivers, one real stat — career wins, podiums, poles, whatever the round throws at you. You see one driver's number and have to guess whether the next driver is higher or lower. Get it wrong once and the run ends.",
             "The trap is obvious stats being wrong more often than you'd think — a driver with a long career but few wins can still edge out a short, dominant one depending on which stat is in play that round, so instinct alone won't carry a long streak.",
           ]}
-        /><div className="px-4 py-6"><DealCard placement="game_bottom" seed="higher-lower" slot={1} tone="light" /></div>
+        /><GameDealsBottom seed="higher-lower" width="4xl" />
       </main>
       <Footer />
     </>

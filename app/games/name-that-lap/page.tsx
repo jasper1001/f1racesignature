@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
-import { DealCard } from '@/components/affiliate/DealCard'
+import { GameDealsBottom, GameDealsTop } from '@/components/affiliate/GameDeals'
 import { LeaderboardView } from '@/components/games/LeaderboardView'
 import { GameAbout } from '@/components/games/GameAbout'
 import { NameThatLapGame } from '@/components/games/NameThatLapGame'
@@ -86,7 +86,7 @@ export default function NameThatLapPage() {
         </div>
 
         {/* Game */}
-        <div className="px-4 py-6"><DealCard placement="game_top" seed="name-that-lap" tone="light" /></div>
+        <GameDealsTop seed="name-that-lap" width="5xl" />
 
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8">
           <div className="rounded-2xl bg-[#fbf9f4] overflow-hidden p-5 md:p-8" style={{ border: '1px solid rgba(139,92,246,0.25)', boxShadow: '0 0 0 1px rgba(139,92,246,0.06), 0 0 40px rgba(139,92,246,0.06)' }}>
@@ -103,7 +103,7 @@ export default function NameThatLapPage() {
           ]}
         />
 
-        <div className="px-4 py-6"><DealCard placement="game_bottom" seed="name-that-lap" slot={1} tone="light" /></div>
+        <GameDealsBottom seed="name-that-lap" width="5xl" />
 
       </main>
       <Footer />

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
-import { DealCard } from '@/components/affiliate/DealCard'
+import { GameDealsBottom, GameDealsTop } from '@/components/affiliate/GameDeals'
 import { LeaderboardView } from '@/components/games/LeaderboardView'
 import { GameAbout } from '@/components/games/GameAbout'
 import { PitStopTimerGame } from '@/components/games/PitStopTimerGame'
@@ -86,7 +86,7 @@ export default function PitStopTimerPage() {
         </div>
 
         {/* Game */}
-        <div className="px-4 py-6"><DealCard placement="game_top" seed="pit-stop-timer" tone="light" /></div>
+        <GameDealsTop seed="pit-stop-timer" width="5xl" />
 
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8">
           <div className="rounded-2xl bg-[#fbf9f4] overflow-hidden p-5 md:p-8" style={{ border: '1px solid rgba(6,182,212,0.25)', boxShadow: '0 0 0 1px rgba(6,182,212,0.06), 0 0 40px rgba(6,182,212,0.06)' }}>
@@ -101,7 +101,7 @@ export default function PitStopTimerPage() {
             "A pit stop is won or lost in a fraction of a second. Release the car too early and the wheel isn't fully secured — an unsafe release. Too late and you've handed away track position you fought for. This game strips that decision down to raw reaction: watch the signal, release at the right instant, three difficulty modes.",
             "Real pit crews train this exact reflex thousands of times before a season starts, because the margin between a championship-winning stop and a costly one is measured in milliseconds, not seconds — the benchmark here is set to reflect that reality, not to be easy.",
           ]}
-        /><div className="px-4 py-6"><DealCard placement="game_bottom" seed="pit-stop-timer" slot={1} tone="light" /></div>
+        /><GameDealsBottom seed="pit-stop-timer" width="5xl" />
 
       </main>
       <Footer />
