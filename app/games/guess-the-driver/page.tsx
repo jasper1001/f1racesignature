@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
-import { InlineAffiliateAd } from '@/components/landing/InlineAffiliateAd'
+import { DealCard } from '@/components/affiliate/DealCard'
 import { LeaderboardView } from '@/components/games/LeaderboardView'
 import { GameAbout } from '@/components/games/GameAbout'
 import { GuessTheDriverGame } from '@/components/games/GuessTheDriverGame'
@@ -100,7 +100,7 @@ export default function GuessTheDriverPage() {
           </p>
         </div>
 
-        <InlineAffiliateAd placement="game-top" />
+        <div className="px-4 py-6"><DealCard placement="game_top" seed="guess-the-driver" tone="light" /></div>
 
 
         <div className="max-w-4xl mx-auto px-6 py-12">
@@ -116,7 +116,7 @@ export default function GuessTheDriverPage() {
             "A driver is described one clue at a time — nationality, number, team history, a signature result — and the goal is to name them in as few clues as possible. The first clue is usually vague on purpose; the later ones narrow it down fast.",
             "It works as well for die-hards chasing a low clue-count as it does for newer fans learning who's who, since every wrong guess still teaches you something about the grid before the answer is revealed.",
           ]}
-        /><InlineAffiliateAd placement="game-bottom" />
+        /><div className="px-4 py-6"><DealCard placement="game_bottom" seed="guess-the-driver" slot={1} tone="light" /></div>
       </main>
       <Footer />
     </>

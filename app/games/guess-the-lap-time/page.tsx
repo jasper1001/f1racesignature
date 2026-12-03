@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
-import { InlineAffiliateAd } from '@/components/landing/InlineAffiliateAd'
+import { DealCard } from '@/components/affiliate/DealCard'
 import { LeaderboardView } from '@/components/games/LeaderboardView'
 import { GameAbout } from '@/components/games/GameAbout'
 import { GuessLapTimeGame } from '@/components/games/GuessLapTimeGame'
@@ -68,7 +68,7 @@ export default function GuessLapTimePage() {
         </div>
 
         {/* Game */}
-        <InlineAffiliateAd placement="game-top" />
+        <div className="px-4 py-6"><DealCard placement="game_top" seed="guess-the-lap-time" tone="light" /></div>
 
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8">
           <div className="rounded-2xl bg-[#fbf9f4] overflow-hidden p-5 md:p-8" style={{ border: '1px solid rgba(225,29,72,0.25)', boxShadow: '0 0 0 1px rgba(225,29,72,0.06), 0 0 40px rgba(225,29,72,0.06)' }}>
@@ -85,7 +85,7 @@ export default function GuessLapTimePage() {
           ]}
         />
 
-        <InlineAffiliateAd placement="game-bottom" />
+        <div className="px-4 py-6"><DealCard placement="game_bottom" seed="guess-the-lap-time" slot={1} tone="light" /></div>
 
       </main>
       <Footer />

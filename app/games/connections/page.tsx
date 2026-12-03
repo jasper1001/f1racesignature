@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
-import { InlineAffiliateAd } from '@/components/landing/InlineAffiliateAd'
+import { DealCard } from '@/components/affiliate/DealCard'
 import { LeaderboardView } from '@/components/games/LeaderboardView'
 import { GameAbout } from '@/components/games/GameAbout'
 import { ConnectionsGame } from '@/components/games/ConnectionsGame'
@@ -95,7 +95,7 @@ export default function ConnectionsPage() {
           </p>
         </div>
 
-        <InlineAffiliateAd placement="game-top" />
+        <div className="px-4 py-6"><DealCard placement="game_top" seed="connections" tone="light" /></div>
 
 
         <div className="max-w-2xl mx-auto px-4 py-12">
@@ -111,7 +111,7 @@ export default function ConnectionsPage() {
             "Sixteen names, four hidden categories — drivers, teams, circuits, or moments from F1 history grouped by a connection that isn't stated anywhere on the board. Some groupings are obvious. Others are deliberately built to bait you into the wrong category first.",
             "A new puzzle is set for every day, so there's a fresh set of categories to untangle rather than a static bank you can memorize. Four mistakes and it's over, so the safest play is often the group you're most certain of, not the one that looks easiest.",
           ]}
-        /><InlineAffiliateAd placement="game-bottom" />
+        /><div className="px-4 py-6"><DealCard placement="game_bottom" seed="connections" slot={1} tone="light" /></div>
       </main>
       <Footer />
     </>

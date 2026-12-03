@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
-import { InlineAffiliateAd } from '@/components/landing/InlineAffiliateAd'
+import { DealCard } from '@/components/affiliate/DealCard'
 import { LeaderboardView } from '@/components/games/LeaderboardView'
 import { GameAbout } from '@/components/games/GameAbout'
 import { DrawCircuitGame } from '@/components/games/DrawCircuitGame'
@@ -95,7 +95,7 @@ export default function DrawCircuitPage() {
           </p>
         </div>
 
-        <InlineAffiliateAd placement="game-top" />
+        <div className="px-4 py-6"><DealCard placement="game_top" seed="draw-the-circuit" tone="light" /></div>
 
 
         <div className="max-w-3xl mx-auto px-4 py-12">
@@ -111,7 +111,7 @@ export default function DrawCircuitPage() {
             "No map, no reference — just a blank canvas and a circuit name. Draw the Grand Prix layout freehand, and your line is scored against the real track geometry for shape accuracy, not just a pass/fail guess.",
             "Some circuits are muscle memory even for casual fans — Monaco's harbourfront kinks, Suzuka's figure-eight crossover. Others, especially older or less-televised venues, expose how much of what you 'know' about a track actually came from watching a broadcast graphic rather than the layout itself.",
           ]}
-        /><InlineAffiliateAd placement="game-bottom" />
+        /><div className="px-4 py-6"><DealCard placement="game_bottom" seed="draw-the-circuit" slot={1} tone="light" /></div>
       </main>
       <Footer />
     </>

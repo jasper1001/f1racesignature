@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
-import { InlineAffiliateAd } from '@/components/landing/InlineAffiliateAd'
+import { DealCard } from '@/components/affiliate/DealCard'
 import { LiveryDesignerGame } from '@/components/games/LiveryDesignerGame'
 import { GameAbout } from '@/components/games/GameAbout'
 
@@ -95,7 +95,7 @@ export default function LiveryDesignerPage() {
           </p>
         </div>
 
-        <InlineAffiliateAd placement="game-top" />
+        <div className="px-4 py-6"><DealCard placement="game_top" seed="livery-designer" tone="light" /></div>
 
         {/* Studio: near full-width so the 3D stage gets the room */}
         <div className="max-w-[1600px] mx-auto px-3 md:px-6 py-6">
@@ -109,7 +109,7 @@ export default function LiveryDesignerPage() {
             "A full 3D F1 car model, ready to paint — bodywork, wings, wheels, and finish, all customizable in real time. Spin it around, try color combinations you'd never see on an actual grid, add your own number and name, and see it rendered as a proper 3D livery rather than a flat template.",
             "Whether you're recreating a favorite team's colors, designing a fantasy livery, or just experimenting with what works visually on an F1 car's surfaces, the result is yours to save and share once you're happy with it.",
           ]}
-        /><InlineAffiliateAd placement="game-bottom" />
+        /><div className="px-4 py-6"><DealCard placement="game_bottom" seed="livery-designer" slot={1} tone="light" /></div>
       </main>
       <Footer />
     </>

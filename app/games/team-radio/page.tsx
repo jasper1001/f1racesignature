@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
-import { InlineAffiliateAd } from '@/components/landing/InlineAffiliateAd'
+import { DealCard } from '@/components/affiliate/DealCard'
 import { LeaderboardView } from '@/components/games/LeaderboardView'
 import { GameAbout } from '@/components/games/GameAbout'
 import { TeamRadioGame } from '@/components/games/TeamRadioGame'
@@ -100,7 +100,7 @@ export default function TeamRadioPage() {
           </p>
         </div>
 
-        <InlineAffiliateAd placement="game-top" />
+        <div className="px-4 py-6"><DealCard placement="game_top" seed="team-radio" tone="light" /></div>
 
 
         <div className="max-w-5xl mx-auto px-6 py-16">
@@ -116,7 +116,7 @@ export default function TeamRadioPage() {
             "F1's most memorable moments often live in the radio message, not the on-track action — a driver's frustration, a race engineer's calm under pressure, a call that changed a strategy in real time. Team Radio strips the name off a real transcribed message and asks you to identify who said it.",
             "Some quotes are iconic enough to place instantly. Others need you to know a driver's voice — their phrasing, their relationship with their engineer, the kind of thing they'd actually say mid-race — rather than just the words on the page.",
           ]}
-        /><InlineAffiliateAd placement="game-bottom" />
+        /><div className="px-4 py-6"><DealCard placement="game_bottom" seed="team-radio" slot={1} tone="light" /></div>
       </main>
       <Footer />
     </>
