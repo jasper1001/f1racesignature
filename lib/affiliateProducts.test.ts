@@ -7,6 +7,7 @@ import {
   dealFor,
   dealOptions,
   hashSeed,
+  hasAmazonContent,
   matchingProduct,
   shopHero,
   shopSections,
@@ -70,6 +71,16 @@ test('matchingProduct: disabled products never match', () => {
 
 // ── dealOptions / dealFor ───────────────────────────────────────────────────
 
+test("dealOptions: team level never offers another driver's product when generic team gear exists", () => {
+  assert.deepEqual(ids(dealOptions({ driverId: 'sainz', team: 'ferrari', seed: 'sainz' }, F)), ['f-team-1'])
+})
+
+test("dealOptions: team level falls back to other drivers' items only when no generic gear exists", () => {
+  const noGeneric = F.filter((x) => x.id !== 'f-team-1')
+  const got = ids(dealOptions({ driverId: 'sainz', team: 'ferrari', seed: 'sainz' }, noGeneric))
+  assert.deepEqual([...got].sort(), ['f-ham-cap', 'f-ham-kit', 'f-lec-1'])
+})
+
 test('dealOptions: a driver match comes first', () => {
   assert.equal(dealOptions({ driverId: 'hamilton', team: 'ferrari', seed: 'hamilton' }, F)[0].id, 'f-ham-kit')
   assert.equal(dealFor({ driverId: 'hamilton', team: 'ferrari', seed: 'hamilton' }, F)?.id, 'f-ham-kit')
@@ -111,6 +122,20 @@ test('slotProduct: a second slot with one option renders nothing', () => {
   assert.equal(slotProduct([a], 0, 1), undefined)
   assert.equal(slotProduct([a, b], 1, 1), a)
   assert.equal(slotProduct([], 0, 0), undefined)
+})
+
+// ── hasAmazonContent (keeps the Ko-fi fundraiser away from Amazon cards) ─────
+
+test('hasAmazonContent: shop, studio, game pages and driver pages carry Amazon cards', () => {
+  for (const path of ['/shop', '/studio', '/games/lights-out', '/drivers/hamilton']) {
+    assert.equal(hasAmazonContent(path), true, path)
+  }
+})
+
+test('hasAmazonContent: the rest of the site does not', () => {
+  for (const path of ['/', '/games', '/drivers', '/results', '/blog/some-post', '/shopping', null]) {
+    assert.equal(hasAmazonContent(path), false, String(path))
+  }
 })
 
 // ── teamSlugFromName / hashSeed ─────────────────────────────────────────────

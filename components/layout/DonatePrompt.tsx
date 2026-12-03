@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { Analytics } from '@/lib/analytics'
 import { KOFI_URL } from '@/lib/site'
+import { hasAmazonContent } from '@/lib/affiliateProducts'
 import { CONSENT_SET_EVENT, hasAnsweredConsent } from '@/components/layout/CookieBanner'
 
 // Once-per-visit donation ask. Counts the visitor's clicks on links/buttons
@@ -55,9 +56,9 @@ export function DonatePrompt() {
     }
 
     let timer: number | undefined
-    // Never on the shop: Amazon's rules forbid placing a cause/fundraiser
-    // next to its products (Program Policies §6(d)).
-    const onShop = () => window.location.pathname.startsWith('/shop')
+    // Never on pages with Amazon products: Amazon's rules forbid placing a
+    // cause/fundraiser next to its content (Program Policies §6(d)).
+    const onShop = () => hasAmazonContent(window.location.pathname)
     const tryShow = () => {
       if (count < INTERACTION_THRESHOLD || !hasAnsweredConsent() || timer || onShop()) return
       document.removeEventListener('click', onClick, { capture: true })
@@ -127,7 +128,7 @@ export function DonatePrompt() {
     setOpen(false)
   }
 
-  if (!open || pathname?.startsWith('/shop')) return null
+  if (!open || hasAmazonContent(pathname)) return null
 
   return (
     <div

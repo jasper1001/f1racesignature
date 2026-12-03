@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react'
 import { usePathname } from 'next/navigation'
 import { Analytics } from '@/lib/analytics'
 import { SEASON, KOFI_URL } from '@/lib/site'
+import { hasAmazonContent } from '@/lib/affiliateProducts'
 
 interface Feature {
   label: string
@@ -112,8 +113,10 @@ export function ExploreRail() {
   // Never show on the Studio page
   if (pathname.startsWith('/studio')) return null
 
-  // Hide the feature whose page we're already on
-  const items = FEATURES.filter((f) => !pathname.startsWith(f.href))
+  // Hide the feature whose page we're already on. Drop the Ko-fi fundraiser on
+  // pages with Amazon products: Amazon forbids a cause next to its content.
+  const amazon = hasAmazonContent(pathname)
+  const items = FEATURES.filter((f) => !pathname.startsWith(f.href) && !(amazon && f.donate))
   if (items.length === 0) return null
 
   // The rail overlaps game interactions on small screens — hide it on mobile

@@ -227,6 +227,25 @@ export function teamSlugFromName(name: string | null | undefined): TeamSlug | nu
   return TEAM_ALIASES[key] ?? null
 }
 
+// ── Where Amazon content appears ────────────────────────────────────────────
+
+/**
+ * True on routes that show Amazon products (the shop, the Studio sidebar, game
+ * pages, driver pages). The Ko-fi fundraiser must not appear on these: Amazon
+ * forbids placing a cause next to its content (Program Policies §6(d)).
+ */
+export function hasAmazonContent(pathname: string | null | undefined): boolean {
+  if (!pathname) return false
+  return (
+    pathname === '/shop' ||
+    pathname.startsWith('/shop/') ||
+    pathname === '/studio' ||
+    pathname.startsWith('/studio/') ||
+    pathname.startsWith('/games/') ||
+    pathname.startsWith('/drivers/')
+  )
+}
+
 // ── Pickers (pure, deterministic) ───────────────────────────────────────────
 
 /** FNV-1a 32-bit hash, unsigned. Seeds picks so server and browser agree. */
@@ -253,8 +272,11 @@ function matchLevel(
     if (own.length) return [...own.filter((p) => p.category === 'Team Kit'), ...own.filter((p) => p.category !== 'Team Kit')]
   }
   if (team) {
+    // Generic team gear only; another driver's item (e.g. a No. 44 cap on
+    // Leclerc's page) only when the team has nothing generic.
     const ofTeam = live.filter((p) => p.team === team)
-    return [...ofTeam.filter((p) => !p.driverId), ...ofTeam.filter((p) => p.driverId)]
+    const generic = ofTeam.filter((p) => !p.driverId)
+    return generic.length ? generic : ofTeam
   }
   return []
 }

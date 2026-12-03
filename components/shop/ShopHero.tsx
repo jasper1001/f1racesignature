@@ -40,6 +40,8 @@ export function ShopHero({ products }: { products: AffiliateProduct[] }) {
     track.scrollTo({ left: next * track.clientWidth, behavior: reducedMotion ? 'auto' : 'smooth' })
   }
 
+  // `index` is a dependency so any slide change (a swipe, a button) restarts the
+  // timer: autoplay never jumps right after the visitor moved the slider.
   useEffect(() => {
     if (!autoplay) return
     const t = window.setInterval(() => {
@@ -50,7 +52,7 @@ export function ShopHero({ products }: { products: AffiliateProduct[] }) {
       track.scrollTo({ left: next * track.clientWidth, behavior: 'smooth' })
     }, AUTOPLAY_MS)
     return () => window.clearInterval(t)
-  }, [autoplay, count])
+  }, [autoplay, count, index])
 
   if (count === 0) return null
 
@@ -59,8 +61,9 @@ export function ShopHero({ products }: { products: AffiliateProduct[] }) {
       aria-roledescription="carousel"
       aria-label="Featured products"
       className="relative"
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
+      // Hover-pause only for a real mouse; touch taps fire compat mouse events.
+      onPointerEnter={(e) => e.pointerType === 'mouse' && setHovered(true)}
+      onPointerLeave={(e) => e.pointerType === 'mouse' && setHovered(false)}
       onFocus={() => setFocused(true)}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false)
