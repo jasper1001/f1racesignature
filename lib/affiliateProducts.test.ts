@@ -96,6 +96,11 @@ test('dealOptions: without general gear, falls back to featured products', () =>
   assert.deepEqual(ids(dealOptions({ team: 'mclaren', seed: 'x' }, noGeneral)), ['f-team-1'])
 })
 
+test("dealOptions: a driver's item without a team (e.g. a Senna helmet) is not general gear", () => {
+  const legend = p('legend', null, 'Model Cars & Collectibles', { driverId: 'senna' })
+  assert.deepEqual(ids(dealOptions({ team: 'mclaren', seed: 'x' }, [...noGeneral, legend])), ['f-team-1'])
+})
+
 test('dealOptions: without featured products, falls back to every enabled product', () => {
   const plain = noGeneral.map((x) => ({ ...x, featured: false }))
   const got = dealOptions({ team: 'mclaren', seed: 'x' }, plain)
@@ -192,7 +197,12 @@ test('catalogue: ids unique and the original 9 keep their order', () => {
 
 test('catalogue: every product follows the Amazon rules', () => {
   for (const x of AFFILIATE_PRODUCTS) {
-    assert.match(x.href, /^https:\/\/www\.amazon\.com\/dp\/[A-Z0-9]{10}\?tag=anikanik04-20$/, x.id)
+    // Full amazon.com link with the tag, or Amazon's own SiteStripe short link (carries the tag).
+    assert.match(
+      x.href,
+      /^(https:\/\/www\.amazon\.com\/dp\/[A-Z0-9]{10}\?tag=anikanik04-20|https:\/\/link\.amazon\/[A-Za-z0-9]+)$/,
+      x.id,
+    )
     assert.ok(x.img.startsWith('https://m.media-amazon.com/images/'), x.id)
     assert.ok(x.team === null || x.team in TEAM_META, x.id)
     assert.ok(x.desc.trim().length > 0, x.id)

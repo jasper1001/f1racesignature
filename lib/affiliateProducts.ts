@@ -93,6 +93,8 @@ export const TEAM_META: Record<TeamSlug, { label: string; color: string }> = {
 }
 
 const amazon = (asin: string) => `https://www.amazon.com/dp/${asin}?tag=anikanik04-20`
+// Amazon's own SiteStripe short links (link.amazon), sent by the owner; they carry the tag.
+const short = (code: string) => `https://link.amazon/${code}`
 
 function product(
   p: Omit<AffiliateProduct, 'merchant' | 'cta' | 'accent' | 'tile' | 'enabled' | 'featured'> &
@@ -204,6 +206,50 @@ export const AFFILIATE_PRODUCTS: AffiliateProduct[] = [
     team: 'mercedes',
     heroLine: 'A black adidas full-zip track jacket with teal stripes and the Mercedes-AMG Petronas F1 Team logo.',
   }),
+  product({
+    id: 'ferrari-helmet-001',
+    href: short('B0caLd5DO'),
+    img: 'https://m.media-amazon.com/images/I/81KF2MakGTL._AC_SX679_.jpg',
+    desc: 'LEGO Editions Scuderia Ferrari HP Lewis Hamilton Helmet (43022)',
+    type: 'LEGO Helmet',
+    category: 'Model Cars & Collectibles',
+    driverId: 'hamilton',
+    team: 'ferrari',
+    heroLine: "LEGO Editions set 43022: an 884-piece model of Hamilton's yellow Ferrari helmet, with a display stand and a Hamilton minifigure. Ages 14+.",
+  }),
+  product({
+    id: 'legend-helmet-001',
+    href: short('B09jiSWu7'),
+    img: 'https://m.media-amazon.com/images/I/71qO6-Fso2L._AC_SX679_.jpg',
+    desc: 'LEGO Editions Ayrton Senna Helmet (43024)',
+    type: 'LEGO Helmet',
+    category: 'Model Cars & Collectibles',
+    driverId: 'senna',
+    team: null,
+    heroLine: "LEGO Editions set 43024: a 931-piece model of Senna's yellow-and-green helmet, with a stand marking his first world title in 1988 and a Senna minifigure. Ages 14+.",
+  }),
+  product({
+    id: 'mclaren-helmet-001',
+    href: short('B05RibApe'),
+    img: 'https://m.media-amazon.com/images/I/81QQE5tuORL._AC_SX679_.jpg',
+    desc: 'LEGO Editions McLaren Mastercard F1 Team Lando Norris Helmet (43023)',
+    type: 'LEGO Helmet',
+    category: 'Model Cars & Collectibles',
+    driverId: 'norris',
+    team: 'mclaren',
+    heroLine: "LEGO Editions set 43023: a 793-piece model of Norris's neon-yellow helmet, with a display stand and a Norris minifigure. Ages 14+.",
+  }),
+  product({
+    id: 'ferrari-helmet-002',
+    href: short('B0fOmOR0o'),
+    img: 'https://m.media-amazon.com/images/I/81tXI3B70aL._AC_SX679_.jpg',
+    desc: 'LEGO Editions Scuderia Ferrari HP Charles Leclerc Helmet (43014)',
+    type: 'LEGO Helmet',
+    category: 'Model Cars & Collectibles',
+    driverId: 'leclerc',
+    team: 'ferrari',
+    heroLine: "LEGO Editions set 43014: an 886-piece model of Leclerc's red-and-white Ferrari helmet, with a display stand and a Leclerc minifigure. Ages 14+.",
+  }),
 ]
 
 // ── Team names ──────────────────────────────────────────────────────────────
@@ -303,7 +349,8 @@ export function dealOptions(
   const match = matchLevel(o.driverId, o.team, list)
   if (match.length) return match
   const live = enabledOf(list)
-  const general = live.filter((p) => p.team === null)
+  // General = no team and no driver: a driver's item (a Senna helmet) never becomes the site-wide fallback.
+  const general = live.filter((p) => p.team === null && !p.driverId)
   const featured = live.filter((p) => p.featured)
   const pool = general.length ? general : featured.length ? featured : live
   if (!pool.length) return []
