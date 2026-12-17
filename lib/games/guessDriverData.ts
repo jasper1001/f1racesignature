@@ -38,14 +38,14 @@ export const DRIVERS: DriverEntry[] = [
   {
     id: 'verstappen',
     name: 'Max Verstappen',
-    clues: { nationality: 'Dutch', number: '1 / 33', championships: 4, teams: 'Toro Rosso, Red Bull Racing', wins: 63, radioQuote: '"Ridiculous! Absolutely ridiculous!"', debutYear: 2015, podiums: 112 },
+    clues: { nationality: 'Dutch', number: '33 / 1 / 3', championships: 4, teams: 'Toro Rosso, Red Bull Racing', wins: 76, radioQuote: '"Ridiculous! Absolutely ridiculous!"', debutYear: 2015, podiums: 141 },
     fact: 'Verstappen debuted at 17 years old — the youngest driver to ever start a Formula 1 race.',
   },
   {
     id: 'hamilton',
     name: 'Lewis Hamilton',
-    clues: { nationality: 'British', number: '44', championships: 7, teams: 'McLaren, Mercedes, Ferrari', wins: 104, radioQuote: '"This one\'s for all the kids who dare to dream big."', debutYear: 2007, podiums: 201 },
-    fact: 'Hamilton holds the all-time records for race wins (104), pole positions (104), and podiums (201) in Formula 1.',
+    clues: { nationality: 'British', number: '44', championships: 7, teams: 'McLaren, Mercedes, Ferrari', wins: 106, radioQuote: '"This one\'s for all the kids who dare to dream big."', debutYear: 2007, podiums: 209 },
+    fact: 'Hamilton holds the all-time records for race wins (106), pole positions (105), and podiums (209) in Formula 1.',
   },
   {
     id: 'vettel',
@@ -80,43 +80,43 @@ export const DRIVERS: DriverEntry[] = [
   {
     id: 'leclerc',
     name: 'Charles Leclerc',
-    clues: { nationality: 'Monégasque', number: '16', championships: 0, teams: 'Sauber, Ferrari', wins: 8, radioQuote: '"Si si siiii! Grazie ragazzi, grazie mille!"', debutYear: 2018, podiums: 45 },
+    clues: { nationality: 'Monégasque', number: '16', championships: 0, teams: 'Sauber, Ferrari', wins: 9, radioQuote: '"Si si siiii! Grazie ragazzi, grazie mille!"', debutYear: 2018, podiums: 56 },
     fact: 'Leclerc became the first Monégasque driver to win the Monaco Grand Prix in 2024, ending a long wait for a home victory.',
   },
   {
     id: 'norris',
     name: 'Lando Norris',
-    clues: { nationality: 'British', number: '4', championships: 1, teams: 'McLaren', wins: 11, radioQuote: '"This means everything to me — everything. Thank you so much!"', debutYear: 2019, podiums: 45 },
+    clues: { nationality: 'British', number: '4 / 1', championships: 1, teams: 'McLaren', wins: 14, radioQuote: '"This means everything to me — everything. Thank you so much!"', debutYear: 2019, podiums: 51 },
     fact: 'Norris won the 2025 F1 World Championship with McLaren, becoming Britain\'s first champion since Lewis Hamilton in 2020.',
   },
   {
     id: 'sainz',
     name: 'Carlos Sainz',
-    clues: { nationality: 'Spanish', number: '55', championships: 0, teams: 'Toro Rosso, Renault, McLaren, Ferrari, Williams', wins: 4, radioQuote: '"This is for my family, for my father, for everyone who believed."', debutYear: 2015, podiums: 33 },
+    clues: { nationality: 'Spanish', number: '55', championships: 0, teams: 'Toro Rosso, Renault, McLaren, Ferrari, Williams', wins: 4, radioQuote: '"This is for my family, for my father, for everyone who believed."', debutYear: 2015, podiums: 29 },
     fact: 'His father, Carlos Sainz Sr., is a two-time World Rally Champion — making them one of motorsport\'s most successful family dynasties.',
   },
   {
     id: 'russell',
     name: 'George Russell',
-    clues: { nationality: 'British', number: '63', championships: 0, teams: 'Williams, Mercedes', wins: 2, radioQuote: '"Come on! Yes! That\'s P1! Let\'s go!"', debutYear: 2019, podiums: 20 },
+    clues: { nationality: 'British', number: '63', championships: 0, teams: 'Williams, Mercedes', wins: 8, radioQuote: '"Come on! Yes! That\'s P1! Let\'s go!"', debutYear: 2019, podiums: 33 },
     fact: 'Russell qualified inside the top 10 in almost every race during three seasons at Williams — remarkable given the car\'s limited pace.',
   },
   {
     id: 'piastri',
     name: 'Oscar Piastri',
-    clues: { nationality: 'Australian', number: '81', championships: 0, teams: 'McLaren', wins: 4, radioQuote: '"Oh wow... I won! I actually won a Grand Prix!"', debutYear: 2023, podiums: 12 },
+    clues: { nationality: 'Australian', number: '81', championships: 0, teams: 'McLaren', wins: 9, radioQuote: '"Oh wow... I won! I actually won a Grand Prix!"', debutYear: 2023, podiums: 31 },
     fact: 'Before his F1 debut, Piastri won three consecutive junior championships: Formula Renault Eurocup, Formula 3, and Formula 2.',
   },
   {
     id: 'perez',
     name: 'Sergio Pérez',
-    clues: { nationality: 'Mexican', number: '11', championships: 0, teams: 'Sauber, Force India, Racing Point, Red Bull Racing', wins: 6, radioQuote: '"Vamos! Vamos! This one is for Mexico!"', debutYear: 2011, podiums: 42 },
-    fact: 'Pérez is the most successful Mexican driver in Formula 1 history, with 6 race wins and 42 podium finishes.',
+    clues: { nationality: 'Mexican', number: '11', championships: 0, teams: 'Sauber, McLaren, Force India, Racing Point, Red Bull Racing, Cadillac', wins: 6, radioQuote: '"Vamos! Vamos! This one is for Mexico!"', debutYear: 2011, podiums: 39 },
+    fact: 'Pérez is the most successful Mexican driver in Formula 1 history, with 6 race wins and 39 podium finishes.',
   },
   {
     id: 'bottas',
     name: 'Valtteri Bottas',
-    clues: { nationality: 'Finnish', number: '77', championships: 0, teams: 'Williams, Mercedes, Alfa Romeo', wins: 10, radioQuote: '"To whom it may concern — leave me alone, I\'m working."', debutYear: 2013, podiums: 67 },
+    clues: { nationality: 'Finnish', number: '77', championships: 0, teams: 'Williams, Mercedes, Alfa Romeo, Sauber, Cadillac', wins: 10, radioQuote: '"To whom it may concern — leave me alone, I\'m working."', debutYear: 2013, podiums: 67 },
     fact: 'Bottas spent five seasons as Lewis Hamilton\'s teammate at Mercedes, finishing runner-up in the championship three times.',
   },
   {
@@ -128,7 +128,7 @@ export const DRIVERS: DriverEntry[] = [
   {
     id: 'gasly',
     name: 'Pierre Gasly',
-    clues: { nationality: 'French', number: '10', championships: 0, teams: 'Toro Rosso, Red Bull, AlphaTauri, Alpine', wins: 1, radioQuote: '"I\'m going to cry. This is incredible. I cannot believe this."', debutYear: 2017, podiums: 4 },
+    clues: { nationality: 'French', number: '10', championships: 0, teams: 'Toro Rosso, Red Bull, AlphaTauri, Alpine', wins: 1, radioQuote: '"I\'m going to cry. This is incredible. I cannot believe this."', debutYear: 2017, podiums: 5 },
     fact: 'Gasly\'s maiden win at the 2020 Italian Grand Prix came just 13 months after being demoted from Red Bull back to Toro Rosso.',
   },
   {
@@ -140,8 +140,8 @@ export const DRIVERS: DriverEntry[] = [
   {
     id: 'hulkenberg',
     name: 'Nico Hülkenberg',
-    clues: { nationality: 'German', number: '27', championships: 0, teams: 'Williams, Force India, Sauber, Renault, Racing Point, Haas', wins: 0, radioQuote: '"We need more pace. Much more pace."', debutYear: 2010, podiums: 0 },
-    fact: 'Hülkenberg holds the record for the most Formula 1 race starts (200+) without ever finishing on the podium.',
+    clues: { nationality: 'German', number: '27', championships: 0, teams: 'Williams, Force India, Sauber, Renault, Racing Point, Aston Martin, Haas, Audi', wins: 0, radioQuote: '"We need more pace. Much more pace."', debutYear: 2010, podiums: 1 },
+    fact: 'Hülkenberg finally reached the podium at the 2025 British Grand Prix with Sauber — after more than 230 starts, the longest wait for a first podium in F1 history.',
   },
   {
     id: 'kmagnussen',
@@ -164,7 +164,7 @@ export const DRIVERS: DriverEntry[] = [
   {
     id: 'tsunoda',
     name: 'Yuki Tsunoda',
-    clues: { nationality: 'Japanese', number: '22', championships: 0, teams: 'AlphaTauri, RB, Red Bull Racing', wins: 0, radioQuote: '"What the hell?! What is this guy doing?!"', debutYear: 2021, podiums: 1 },
+    clues: { nationality: 'Japanese', number: '22', championships: 0, teams: 'AlphaTauri, RB, Red Bull Racing', wins: 0, radioQuote: '"What the hell?! What is this guy doing?!"', debutYear: 2021, podiums: 0 },
     fact: 'Tsunoda is the first Japanese driver to score points in his debut F1 season since Kamui Kobayashi in 2009.',
   },
   {

@@ -28,7 +28,7 @@ export const PUZZLES: ConnPuzzle[] = [
   {
     groups: [
       { category: 'Pirelli tyre compounds', difficulty: 0, members: ['Soft', 'Medium', 'Hard', 'Intermediate'] },
-      { category: 'Team principals', difficulty: 1, members: ['Wolff', 'Horner', 'Vasseur', 'Brown'] },
+      { category: 'Have led an F1 team', difficulty: 1, members: ['Wolff', 'Horner', 'Vasseur', 'Brown'] },
       { category: 'Engine manufacturers', difficulty: 2, members: ['Ferrari', 'Mercedes', 'Honda', 'Renault'] },
       { category: 'Street circuits', difficulty: 3, members: ['Monaco', 'Singapore', 'Baku', 'Jeddah'] },
     ],
@@ -36,7 +36,7 @@ export const PUZZLES: ConnPuzzle[] = [
   {
     groups: [
       { category: 'Red Bull Racing drivers', difficulty: 0, members: ['Verstappen', 'Pérez', 'Ricciardo', 'Albon'] },
-      { category: 'McLaren drivers', difficulty: 1, members: ['Norris', 'Piastri', 'Sainz', 'Alonso'] },
+      { category: 'McLaren drivers', difficulty: 1, members: ['Hamilton', 'Piastri', 'Sainz', 'Alonso'] },
       { category: 'One-time World Champions', difficulty: 2, members: ['Button', 'Räikkönen', 'Rosberg', 'Villeneuve'] },
       { category: 'Grands Prix in the Americas', difficulty: 3, members: ['Miami', 'Austin', 'Mexico', 'Brazil'] },
     ],
@@ -52,7 +52,7 @@ export const PUZZLES: ConnPuzzle[] = [
   {
     groups: [
       { category: 'UK-based teams', difficulty: 0, members: ['McLaren', 'Williams', 'Mercedes', 'Aston Martin'] },
-      { category: 'Teams not based in the UK', difficulty: 1, members: ['Ferrari', 'Sauber', 'RB', 'Haas'] },
+      { category: 'Teams not based in the UK', difficulty: 1, members: ['Ferrari', 'Audi', 'RB', 'Haas'] },
       { category: 'Asian Grands Prix', difficulty: 2, members: ['Suzuka', 'Shanghai', 'Singapore', 'Qatar'] },
       { category: "Hamilton's teammates", difficulty: 3, members: ['Bottas', 'Button', 'Alonso', 'Kovalainen'] },
     ],

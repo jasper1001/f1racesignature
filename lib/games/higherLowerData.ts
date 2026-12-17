@@ -27,13 +27,13 @@ export const HL_DRIVERS: HLDriver[] = [
   {
     id: 'lewis-hamilton',
     name: 'Lewis Hamilton',
-    wins: 104, poles: 104, podiums: 197, fastestLaps: 67, championships: 7, raceStarts: 332,
+    wins: 106, poles: 105, podiums: 209, fastestLaps: 70, championships: 7, raceStarts: 403,
     fact: 'The only driver ever to reach 100 wins and 100 pole positions — both records he holds outright.',
   },
   {
     id: 'max-verstappen',
     name: 'Max Verstappen',
-    wins: 63, poles: 40, podiums: 110, fastestLaps: 31, championships: 4, raceStarts: 209,
+    wins: 76, poles: 51, podiums: 141, fastestLaps: 39, championships: 4, raceStarts: 256,
     fact: 'In 2023 he won 19 of 22 races — the most dominant single season in F1 history.',
   },
   {
@@ -63,7 +63,7 @@ export const HL_DRIVERS: HLDriver[] = [
   {
     id: 'fernando-alonso',
     name: 'Fernando Alonso',
-    wins: 32, poles: 22, podiums: 106, fastestLaps: 26, championships: 2, raceStarts: 399,
+    wins: 32, poles: 22, podiums: 106, fastestLaps: 26, championships: 2, raceStarts: 450,
     fact: 'Still racing at 43 in 2024, Fernando became the most experienced active driver in F1 history.',
   },
   {
@@ -135,7 +135,7 @@ export const HL_DRIVERS: HLDriver[] = [
   {
     id: 'valtteri-bottas',
     name: 'Valtteri Bottas',
-    wins: 10, poles: 20, podiums: 67, fastestLaps: 19, championships: 0, raceStarts: 261,
+    wins: 10, poles: 20, podiums: 67, fastestLaps: 19, championships: 0, raceStarts: 268,
     fact: 'Finished runner-up to Hamilton three times at Mercedes despite never winning a World Championship.',
   },
   {
@@ -171,37 +171,37 @@ export const HL_DRIVERS: HLDriver[] = [
   {
     id: 'sergio-perez',
     name: 'Sergio Pérez',
-    wins: 6, poles: 3, podiums: 40, fastestLaps: 12, championships: 0, raceStarts: 281,
+    wins: 6, poles: 3, podiums: 39, fastestLaps: 12, championships: 0, raceStarts: 305,
     fact: 'His Abu Dhabi defence of Hamilton in 2021 helped Verstappen win the championship on the final lap.',
   },
   {
     id: 'charles-leclerc',
     name: 'Charles Leclerc',
-    wins: 8, poles: 24, podiums: 42, fastestLaps: 9, championships: 0, raceStarts: 146,
+    wins: 9, poles: 27, podiums: 56, fastestLaps: 15, championships: 0, raceStarts: 195,
     fact: 'Took back-to-back wins at Spa and Monza in 2019 — his first two Ferrari victories in successive weekends.',
   },
   {
     id: 'carlos-sainz',
     name: 'Carlos Sainz',
-    wins: 4, poles: 5, podiums: 28, fastestLaps: 4, championships: 0, raceStarts: 207,
+    wins: 4, poles: 6, podiums: 29, fastestLaps: 4, championships: 0, raceStarts: 253,
     fact: 'The first Spaniard to win an F1 race since Fernando Alonso — a consistency machine across five teams.',
   },
   {
     id: 'lando-norris',
     name: 'Lando Norris',
-    wins: 11, poles: 16, podiums: 45, fastestLaps: 19, championships: 1, raceStarts: 158,
+    wins: 14, poles: 20, podiums: 51, fastestLaps: 20, championships: 1, raceStarts: 173,
     fact: 'Won the 2025 F1 World Championship with McLaren — becoming Britain\'s first champion since Lewis Hamilton in 2020.',
   },
   {
     id: 'george-russell',
     name: 'George Russell',
-    wins: 2, poles: 3, podiums: 15, fastestLaps: 6, championships: 0, raceStarts: 126,
+    wins: 8, poles: 14, podiums: 33, fastestLaps: 13, championships: 0, raceStarts: 175,
     fact: 'Won on his third race for Mercedes at Interlagos 2022 — the first win of his career.',
   },
   {
     id: 'oscar-piastri',
     name: 'Oscar Piastri',
-    wins: 3, poles: 1, podiums: 14, fastestLaps: 3, championships: 0, raceStarts: 44,
+    wins: 9, poles: 6, podiums: 31, fastestLaps: 9, championships: 0, raceStarts: 91,
     fact: 'Won his first F1 race in only his 11th grand prix — the fastest maiden win in McLaren\'s modern era.',
   },
   {
@@ -327,43 +327,43 @@ export const HL_DRIVERS: HLDriver[] = [
   {
     id: 'esteban-ocon',
     name: 'Esteban Ocon',
-    wins: 1, poles: 0, podiums: 3, fastestLaps: 1, championships: 0, raceStarts: 148,
+    wins: 1, poles: 0, podiums: 4, fastestLaps: 1, championships: 0, raceStarts: 198,
     fact: 'Won a chaotic 2021 Hungarian GP after starting fifth — his maiden win came out of almost nowhere.',
   },
   {
     id: 'pierre-gasly',
     name: 'Pierre Gasly',
-    wins: 1, poles: 0, podiums: 4, fastestLaps: 3, championships: 0, raceStarts: 144,
+    wins: 1, poles: 1, podiums: 5, fastestLaps: 3, championships: 0, raceStarts: 200,
     fact: 'Won at Monza 2020 for AlphaTauri — one of the greatest shocks of the modern F1 era.',
   },
   {
     id: 'nico-hulkenberg',
     name: 'Nico Hülkenberg',
-    wins: 0, poles: 1, podiums: 0, fastestLaps: 2, championships: 0, raceStarts: 223,
-    fact: 'Holds the record for most F1 starts without a podium — 223 and still counting as of 2024.',
+    wins: 0, poles: 1, podiums: 1, fastestLaps: 2, championships: 0, raceStarts: 275,
+    fact: 'Waited longer than anyone for a first F1 podium — more than 230 starts — before finishing third at the 2025 British Grand Prix.',
   },
   {
     id: 'kevin-magnussen',
     name: 'Kevin Magnussen',
-    wins: 0, poles: 0, podiums: 1, fastestLaps: 2, championships: 0, raceStarts: 178,
+    wins: 0, poles: 1, podiums: 1, fastestLaps: 2, championships: 0, raceStarts: 178,
     fact: 'Scored a podium on his F1 debut at Australia 2014 — one of only a handful to achieve that feat.',
   },
   {
     id: 'lance-stroll',
     name: 'Lance Stroll',
-    wins: 0, poles: 1, podiums: 3, fastestLaps: 1, championships: 0, raceStarts: 167,
+    wins: 0, poles: 1, podiums: 3, fastestLaps: 0, championships: 0, raceStarts: 212,
     fact: 'His shock pole position at Istanbul 2020 on a wet track was one of the biggest surprises of the season.',
   },
   {
     id: 'yuki-tsunoda',
     name: 'Yuki Tsunoda',
-    wins: 0, poles: 0, podiums: 0, fastestLaps: 1, championships: 0, raceStarts: 88,
+    wins: 0, poles: 0, podiums: 0, fastestLaps: 1, championships: 0, raceStarts: 116,
     fact: 'The first Japanese driver to race in F1 since Kamui Kobayashi — known for his explosive radio messages.',
   },
   {
     id: 'alex-albon',
     name: 'Alexander Albon',
-    wins: 0, poles: 0, podiums: 2, fastestLaps: 0, championships: 0, raceStarts: 95,
+    wins: 0, poles: 0, podiums: 2, fastestLaps: 1, championships: 0, raceStarts: 149,
     fact: 'Left Red Bull in 2021, returned with Williams in 2022 and became their most important driver in years.',
   },
   {
