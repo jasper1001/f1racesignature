@@ -77,6 +77,15 @@ export function F1Car({ design }: { design: LiveryDesign }) {
   const nameTex = useMemo(() => makeNameTexture(design.name, colors.accent), [design.name, colors.accent])
   useEffect(() => () => { bodyTex?.dispose() }, [bodyTex])
   useEffect(() => () => { numTex.dispose() }, [numTex])
+  // drei orients a decal from the surface normal; on the near-vertical sidepods that
+  // leaves the artwork mirrored top-to-bottom (verified by projecting onto the real
+  // model). The sidepods get their own copy with V flipped so the number reads upright.
+  const numTexSide = useMemo(() => {
+    const t = makeNumberTexture(design.number, colors.accent)
+    t.flipY = false
+    return t
+  }, [design.number, colors.accent])
+  useEffect(() => () => { numTexSide.dispose() }, [numTexSide])
   useEffect(() => () => { nameTex.dispose() }, [nameTex])
 
   // ── Materials, keyed by the model's material names ──
@@ -125,8 +134,8 @@ export function F1Car({ design }: { design: LiveryDesign }) {
           )}
           {key === 'zone_sidepods' && (
             <>
-              <Decal position={DECALS.sidepodL.position} rotation={DECALS.sidepodL.rot} scale={[DECALS.sidepodL.size, DECALS.sidepodL.size, 0.3]} {...decalProps(numTex)} />
-              <Decal position={DECALS.sidepodR.position} rotation={DECALS.sidepodR.rot} scale={[DECALS.sidepodR.size, DECALS.sidepodR.size, 0.3]} {...decalProps(numTex)} />
+              <Decal position={DECALS.sidepodL.position} rotation={DECALS.sidepodL.rot} scale={[DECALS.sidepodL.size, DECALS.sidepodL.size, 0.3]} {...decalProps(numTexSide)} />
+              <Decal position={DECALS.sidepodR.position} rotation={DECALS.sidepodR.rot} scale={[DECALS.sidepodR.size, DECALS.sidepodR.size, 0.3]} {...decalProps(numTexSide)} />
             </>
           )}
           {key === 'zone_body' && (
@@ -134,6 +143,11 @@ export function F1Car({ design }: { design: LiveryDesign }) {
           )}
         </mesh>
       ))}
+      {/* The model's camera-pod pylon narrows to ~5 mm (y 1.065–1.095), which reads as a
+          gap above the airbox. Fill it at the pylon's own section just above (4 × 19 cm). */}
+      <mesh position={[0, 1.08, -0.56]} material={mats.zone_body ?? fallback} castShadow receiveShadow>
+        <boxGeometry args={[0.04, 0.05, 0.19]} />
+      </mesh>
     </group>
   )
 }
