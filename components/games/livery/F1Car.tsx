@@ -144,9 +144,10 @@ export function F1Car({ design }: { design: LiveryDesign }) {
         </mesh>
       ))}
       {/* The model's camera-pod pylon narrows to ~5 mm (y 1.065–1.095), which reads as a
-          gap above the airbox. Fill it at the pylon's own section just above (4 × 19 cm). */}
+          gap above the airbox from the side. Fill it with a thin blade (1.4 cm wide, the
+          neck's widest point, so it stays slim from the front) running the pod's length. */}
       <mesh position={[0, 1.08, -0.56]} material={mats.zone_body ?? fallback} castShadow receiveShadow>
-        <boxGeometry args={[0.04, 0.05, 0.19]} />
+        <boxGeometry args={[0.014, 0.05, 0.18]} />
       </mesh>
     </group>
   )
