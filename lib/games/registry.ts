@@ -2,8 +2,9 @@ import { RADIO_QUOTES } from '@/lib/games/teamRadioData'
 
 // ── Central registry for the mini-games ─────────────────────────────────────────
 // Single source of truth for the games hub grid, the "Next Game" suggestion card,
-// and session tracking. Order here is the canonical popularity order (most played
-// first) and drives both the hub layout and the next-game loop.
+// and session tracking. Order drives the hub layout and the next-game loop. The
+// first entry is the owner's pick for the featured spotlight on /games (Livery
+// Designer, set 2026-12-22); the rest follow popularity (most played first).
 
 export interface GameMeta {
   id: string
@@ -23,6 +24,18 @@ export interface GameMeta {
 }
 
 export const GAMES: GameMeta[] = [
+  {
+    id: 'livery-designer',
+    href: '/games/livery-designer',
+    tag: 'Car Design',
+    title: 'Livery Designer',
+    description:
+      'Design your own F1 car in 3D. Paint the bodywork, nose, wings, sidepods and wheels, pick a finish, add your number and name, then spin it and share it.',
+    blurb: 'Paint and style your own F1 car in 3D, then spin it and share it.',
+    duration: 'Endless',
+    accent: '#e0115f',
+    badge: 'New',
+  },
   {
     id: 'track-builder',
     href: '/games/track-builder',
@@ -209,18 +222,6 @@ export const GAMES: GameMeta[] = [
     blurb: 'Five lights, then go. Tap the instant they go dark — no jump starts.',
     duration: '~30 seconds',
     accent: '#ef4444',
-  },
-  {
-    id: 'livery-designer',
-    href: '/games/livery-designer',
-    tag: 'Car Design',
-    title: 'Livery Designer',
-    description:
-      'Design your own F1 car in 3D. Paint the bodywork, nose, wings, sidepods and wheels, pick a finish, add your number and name, then spin it and share it.',
-    blurb: 'Paint and style your own F1 car in 3D, then spin it and share it.',
-    duration: 'Endless',
-    accent: '#e0115f',
-    badge: 'New',
   },
 ]
 
