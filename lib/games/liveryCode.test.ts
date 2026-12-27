@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { DEFAULT_DESIGN, PRESETS } from './livery.ts'
-import { decodeDesign, encodeDesign, liveryPath, liveryShareText } from './liveryCode.ts'
+import { decodeDesign, encodeDesign, liveryLabel, liveryPath, liveryShareText } from './liveryCode.ts'
 
 const DEFAULT_CODE = '1-d11e2ad11e2a161616d11e2a161616e8c64affffff-00-16-YOU'
 
@@ -48,7 +48,7 @@ test('liveryPath and liveryShareText carry the design link', () => {
   assert.equal(liveryPath(DEFAULT_DESIGN), `/games/livery-designer/d/${DEFAULT_CODE}`)
   assert.match(liveryShareText(DEFAULT_DESIGN, 'https://x.test/d/abc'), /https:\/\/x\.test\/d\/abc$/)
   assert.match(liveryShareText(DEFAULT_DESIGN, 'u'), /"YOU" #16/)
-  assert.doesNotMatch(liveryShareText({ ...DEFAULT_DESIGN, name: '' }, 'u'), /#16/)
+  assert.match(liveryShareText({ ...DEFAULT_DESIGN, name: '' }, 'u'), /car — #16 in/)
 })
 
 test('presets: the original 8 in order, then the rest of the 2026 grid (14 total)', async () => {
@@ -76,4 +76,17 @@ test('livery data modules are not client-only (the /d/[code] server route decode
     const src = readFileSync(new URL(`./${f}`, import.meta.url), 'utf8')
     assert.doesNotMatch(src, /^\s*['"]use client['"]/, f)
   }
+})
+
+test('liveryLabel: name and number, either alone, or nothing — never a stray "#"', () => {
+  assert.equal(liveryLabel({ ...DEFAULT_DESIGN, name: 'YOU', number: '16' }), '"YOU" #16')
+  assert.equal(liveryLabel({ ...DEFAULT_DESIGN, name: 'YOU', number: '' }), '"YOU"')
+  assert.equal(liveryLabel({ ...DEFAULT_DESIGN, name: '', number: '7' }), '#7')
+  assert.equal(liveryLabel({ ...DEFAULT_DESIGN, name: '', number: '' }), '')
+})
+
+test('liveryShareText: a name without a number has no trailing "#"', () => {
+  const text = liveryShareText({ ...DEFAULT_DESIGN, number: '' }, 'https://x.test/d/1')
+  assert.doesNotMatch(text, /#/)
+  assert.match(text, /"YOU"/)
 })

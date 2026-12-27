@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { LiveryDesignerPageBody } from '@/components/games/livery/LiveryDesignerPageBody'
-import { decodeDesign } from '@/lib/games/liveryCode'
+import { decodeDesign, liveryLabel } from '@/lib/games/liveryCode'
 
 // A shared design: the full designer, pre-loaded with someone's car. These
 // URLs are endless variations of one page, so they stay out of the index and
@@ -10,9 +10,8 @@ type Props = { params: Promise<{ code: string }> }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { code } = await params
   const design = decodeDesign(code)
-  const title = design?.name
-    ? `"${design.name}" #${design.number} — custom F1 livery`
-    : 'Custom F1 livery'
+  const label = design ? liveryLabel(design) : ''
+  const title = label ? `${label} — custom F1 livery` : 'Custom F1 livery'
   const description = 'A custom F1 car livery made in the 3D Livery Designer. Open it, change anything, and build your own.'
   return {
     title,

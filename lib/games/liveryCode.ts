@@ -48,7 +48,15 @@ export function liveryPath(design: LiveryDesign): string {
   return `/games/livery-designer/d/${encodeDesign(design)}`
 }
 
+// '"NAME" #NUM', or whichever part exists; '' when the car has neither.
+export function liveryLabel(design: LiveryDesign): string {
+  const name = design.name ? `"${design.name}"` : ''
+  const num = design.number ? `#${design.number}` : ''
+  return [name, num].filter(Boolean).join(' ')
+}
+
 export function liveryShareText(design: LiveryDesign, url: string): string {
-  const who = design.name ? ` — "${design.name}" #${design.number}` : ''
+  const label = liveryLabel(design)
+  const who = label ? ` — ${label}` : ''
   return `I just designed my own F1 car${who} in the 3D Livery Designer. Build yours: ${url}`
 }
