@@ -101,4 +101,15 @@ export const Analytics = {
       placement: p.placement,
       team: p.team ?? 'general',
     }),
+
+  // ── Livery Designer ───────────────────────────────────────────────────────
+  liveryPreset: (preset: string) => trackEvent('livery_preset', { preset }),
+  liveryRandomize: () => trackEvent('livery_randomize'),
+  liverySave: () => trackEvent('livery_save'),
+  liveryDownload: (kind: 'image' | 'poster') => trackEvent('livery_download', { kind }),
+  liveryShare: (method: string) => trackEvent('livery_share', { method }),
+  liveryLinkCopied: () => trackEvent('livery_link_copied'),
+  liverySharedOpened: () => trackEvent('livery_shared_opened'),
+  liveryCamera: (view: string) => trackEvent('livery_camera', { view }),
+  liveryUndo: () => trackEvent('livery_undo'),
 }

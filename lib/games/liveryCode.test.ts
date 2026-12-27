@@ -64,3 +64,8 @@ test('presets: the original 8 in order, then the rest of the 2026 grid (14 total
     assert.ok(p.design.name.length <= 3, p.id)
   }
 })
+
+test('encodeDesign: a legacy 3-digit number is cut to 2 so the link still opens', () => {
+  const code = encodeDesign({ ...DEFAULT_DESIGN, number: '123' })
+  assert.equal(decodeDesign(code)?.number, '12')
+})

@@ -9,9 +9,13 @@ import {
   getLiveries, saveLivery, removeLivery, sanitizeMarking,
   type LiveryDesign, type SavedLivery, type Finish, type Pattern, type LiveryColors,
 } from '@/lib/games/livery'
+import { liveryPath, liveryShareText } from '@/lib/games/liveryCode'
+import { createHistory, pushHistory, undoHistory, redoHistory, canUndo, canRedo } from '@/lib/games/liveryHistory'
+import { isTypingTarget } from '@/lib/games/liveryKeys'
+import { Analytics } from '@/lib/analytics'
+import { SITE_URL } from '@/lib/site'
 
 const ACCENT = '#e0115f'
-const SITE = 'https://f1racesignature.site'
 
 // 3D scene is client-only (WebGL); skip SSR entirely.
 const Scene = dynamic(() => import('@/components/games/livery/Scene'), {
@@ -27,8 +31,12 @@ function randomHex(): string {
   return '#' + Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, '0')
 }
 
-export function LiveryDesignerGame() {
-  const [design, setDesign] = useState<LiveryDesign>(DEFAULT_DESIGN)
+export function LiveryDesignerGame({ initialDesign }: { initialDesign?: LiveryDesign } = {}) {
+  // Every edit goes through the undo history; `design` is always its present.
+  const [hist, setHist] = useState(() => createHistory<LiveryDesign>(initialDesign ?? DEFAULT_DESIGN))
+  const design = hist.present
+  const [showSharedNote, setShowSharedNote] = useState(Boolean(initialDesign))
+  const [linkCopied, setLinkCopied] = useState(false)
   const [autoRotate, setAutoRotate] = useState(true)
   const [garage, setGarage] = useState<SavedLivery[]>([])
   const [justSaved, setJustSaved] = useState(false)
@@ -59,9 +67,62 @@ export function LiveryDesignerGame() {
     return () => window.removeEventListener('livery-garage-changed', sync)
   }, [])
 
-  const setColor = useCallback((key: keyof LiveryColors, value: string) => {
-    setDesign((d) => ({ ...d, colors: { ...d.colors, [key]: value } }))
+  // Keyed edits (one colour picker drag, typing in a field) merge into one undo step.
+  const edit = useCallback((change: (d: LiveryDesign) => LiveryDesign, key?: string) => {
+    setHist((h) => pushHistory(h, change(h.present), { key }))
   }, [])
+  const replaceDesign = useCallback((next: LiveryDesign) => {
+    setHist((h) => pushHistory(h, next))
+  }, [])
+
+  const setColor = useCallback((key: keyof LiveryColors, value: string) => {
+    edit((d) => ({ ...d, colors: { ...d.colors, [key]: value } }), `color:${key}`)
+  }, [edit])
+
+  const undo = useCallback(() => {
+    setHist((h) => undoHistory(h))
+    Analytics.liveryUndo()
+  }, [])
+  const redo = useCallback(() => setHist((h) => redoHistory(h)), [])
+
+  // Ctrl/Cmd+Z = undo, Ctrl/Cmd+Shift+Z or Ctrl+Y = redo. Text fields keep
+  // their own native undo.
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey) return
+      if (isTypingTarget(e.target as HTMLElement | null)) return
+      const k = e.key.toLowerCase()
+      if (k === 'z' && !e.shiftKey) { e.preventDefault(); undo() }
+      else if ((k === 'z' && e.shiftKey) || k === 'y') { e.preventDefault(); redo() }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [undo, redo])
+
+  // Opened from a shared link: count it once.
+  const sharedTracked = useRef(false)
+  useEffect(() => {
+    if (initialDesign && !sharedTracked.current) {
+      sharedTracked.current = true
+      Analytics.liverySharedOpened()
+    }
+  }, [initialDesign])
+
+  function startFresh() {
+    replaceDesign(DEFAULT_DESIGN)
+    setShowSharedNote(false)
+  }
+
+  const link = `${SITE_URL}${liveryPath(design)}`
+
+  async function handleCopyLink() {
+    try {
+      await navigator.clipboard.writeText(link)
+    } catch { return }
+    Analytics.liveryLinkCopied()
+    setLinkCopied(true)
+    setTimeout(() => setLinkCopied(false), 2000)
+  }
 
   function downscale(dataUrl: string, size: number): Promise<string> {
     return new Promise((resolve) => {
@@ -86,6 +147,7 @@ export function LiveryDesignerGame() {
       if (full) thumb = await downscale(full, 240)
     } catch { /* capture is best-effort */ }
     saveLivery(design, thumb)
+    Analytics.liverySave()
     setJustSaved(true)
     setTimeout(() => setJustSaved(false), 1800)
   }
@@ -97,6 +159,7 @@ export function LiveryDesignerGame() {
     a.href = url
     a.download = `f1-livery-${design.name || 'design'}-${design.number || ''}.png`.replace(/\s+/g, '-').toLowerCase()
     a.click()
+    Analytics.liveryDownload('image')
   }
 
   function handleRandomize() {
@@ -107,15 +170,14 @@ export function LiveryDesignerGame() {
     const finishes: Finish[] = ['gloss', 'matte', 'metallic']
     // Weight "none" so solid liveries still show up regularly.
     const patterns: Pattern[] = ['none', 'none', ...PATTERNS.map((p) => p.key)]
-    setDesign((d) => ({
+    edit((d) => ({
       ...d,
       colors: c,
       finish: finishes[Math.floor(Math.random() * finishes.length)],
       pattern: patterns[Math.floor(Math.random() * patterns.length)],
     }))
+    Analytics.liveryRandomize()
   }
-
-  const shareText = `I just designed my own F1 car${design.name ? ` — "${design.name}" #${design.number}` : ''} in the 3D Livery Designer 🏎️🎨 Build yours:`
 
   // ── Shared styles ──
   const stageBtn =
@@ -131,6 +193,14 @@ export function LiveryDesignerGame() {
     <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(340px,400px)] gap-5 lg:gap-6 items-start">
       {/* ── 3D studio stage — pinned on desktop while the controls scroll ── */}
       <div className="flex flex-col gap-3 lg:sticky lg:top-[72px]">
+        {showSharedNote && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#dcd5c6] bg-[#fbf9f4] px-3 py-2">
+            <p className="text-sm text-[#1a1712]">You&rsquo;re viewing a shared design. Change anything to make it yours.</p>
+            <button onClick={startFresh} className="shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium text-white cursor-pointer" style={{ background: ACCENT }}>
+              Start fresh
+            </button>
+          </div>
+        )}
         <div
           ref={stageRef}
           className="relative overflow-hidden rounded-2xl border border-[#dcd5c6] h-[62vh] min-h-[360px] lg:h-[calc(100dvh-200px)] lg:min-h-[540px] [&:fullscreen]:h-screen [&:fullscreen]:rounded-none [&:fullscreen]:border-0"
@@ -139,6 +209,12 @@ export function LiveryDesignerGame() {
           <Scene design={design} autoRotate={autoRotate} captureRef={captureRef} />
 
           <div className="absolute top-3 right-3 flex gap-2">
+            <button onClick={undo} disabled={!canUndo(hist)} className={`${stageBtn} disabled:opacity-40 disabled:cursor-default`} aria-label="Undo" title="Undo (Ctrl+Z)">
+              <IconUndo />
+            </button>
+            <button onClick={redo} disabled={!canRedo(hist)} className={`${stageBtn} disabled:opacity-40 disabled:cursor-default`} aria-label="Redo" title="Redo (Ctrl+Shift+Z)">
+              <IconRedo />
+            </button>
             <button onClick={() => setAutoRotate((v) => !v)} className={stageBtn}>
               {autoRotate ? <IconPause /> : <IconRotate />}
               {autoRotate ? 'Stop spin' : 'Auto-spin'}
@@ -175,7 +251,7 @@ export function LiveryDesignerGame() {
           <button onClick={handleRandomize} className="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-sm font-medium border border-[#dcd5c6] bg-[#f3eee3] hover:bg-[#e9e2d3] text-[#1a1712] transition-all active:scale-95 cursor-pointer">
             <IconShuffle />Surprise
           </button>
-          <button onClick={() => setDesign(DEFAULT_DESIGN)} className="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-sm font-medium border border-[#dcd5c6] bg-[#f3eee3] hover:bg-[#e9e2d3] text-[#1a1712] transition-all active:scale-95 cursor-pointer">
+          <button onClick={() => replaceDesign(DEFAULT_DESIGN)} className="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-sm font-medium border border-[#dcd5c6] bg-[#f3eee3] hover:bg-[#e9e2d3] text-[#1a1712] transition-all active:scale-95 cursor-pointer">
             <IconReset />Reset
           </button>
         </div>
@@ -206,7 +282,7 @@ export function LiveryDesignerGame() {
             {PRESETS.map((p) => (
               <button
                 key={p.id}
-                onClick={() => setDesign(p.design)}
+                onClick={() => { replaceDesign(p.design); Analytics.liveryPreset(p.id) }}
                 className="group flex items-center gap-2 pl-1.5 pr-3 py-1.5 rounded-full border border-[#dcd5c6] bg-[#fbf9f4] hover:border-[#c4bca8] hover:-translate-y-0.5 transition-all cursor-pointer"
               >
                 <span className="flex -space-x-1">
@@ -251,7 +327,7 @@ export function LiveryDesignerGame() {
               {FINISHES.map((f) => (
                 <button
                   key={f.key}
-                  onClick={() => setDesign((d) => ({ ...d, finish: f.key }))}
+                  onClick={() => edit((d) => ({ ...d, finish: f.key }))}
                   className={segBtn(design.finish === f.key)}
                   style={design.finish === f.key ? { background: ACCENT } : undefined}
                 >
@@ -266,7 +342,7 @@ export function LiveryDesignerGame() {
               {PATTERNS.map((p) => (
                 <button
                   key={p.key}
-                  onClick={() => setDesign((d) => ({ ...d, pattern: p.key }))}
+                  onClick={() => edit((d) => ({ ...d, pattern: p.key }))}
                   className={segBtn(design.pattern === p.key)}
                   style={design.pattern === p.key ? { background: ACCENT } : undefined}
                 >
@@ -283,7 +359,7 @@ export function LiveryDesignerGame() {
             <p className="text-[#6b6358] text-[10px] font-mono uppercase tracking-widest mb-2">Number</p>
             <input
               value={design.number}
-              onChange={(e) => setDesign((d) => ({ ...d, number: e.target.value.replace(/\D/g, '').slice(0, 3) }))}
+              onChange={(e) => { const number = e.target.value.replace(/\D/g, '').slice(0, 2); edit((d) => ({ ...d, number }), 'number') }}
               inputMode="numeric"
               placeholder="16"
               className="w-full rounded-xl border border-[#dcd5c6] bg-[#fbf9f4] px-3 py-2.5 text-[#1a1712] text-sm font-mono text-center focus:outline-none focus:border-[#c4bca8]"
@@ -293,15 +369,20 @@ export function LiveryDesignerGame() {
             <p className="text-[#6b6358] text-[10px] font-mono uppercase tracking-widest mb-2">Name / initials</p>
             <input
               value={design.name}
-              onChange={(e) => setDesign((d) => ({ ...d, name: sanitizeMarking(e.target.value, 8) }))}
+              onChange={(e) => { const name = sanitizeMarking(e.target.value, 8); edit((d) => ({ ...d, name }), 'name') }}
               placeholder="YOU"
               className="w-full rounded-xl border border-[#dcd5c6] bg-[#fbf9f4] px-3 py-2.5 text-[#1a1712] text-sm font-mono uppercase focus:outline-none focus:border-[#c4bca8]"
             />
           </div>
         </section>
 
-        {/* Share */}
-        <ShareButtons text={shareText} url={`${SITE}/games/livery-designer`} />
+        {/* Share: every share carries a link that opens this exact car */}
+        <div className="space-y-2">
+          <ShareButtons text={liveryShareText(design, link)} url={link} onShare={(m) => Analytics.liveryShare(m)} />
+          <button onClick={handleCopyLink} className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-sm font-medium border border-[#dcd5c6] bg-[#f3eee3] hover:bg-[#e9e2d3] text-[#1a1712] transition-all active:scale-95 cursor-pointer">
+            {linkCopied ? <IconCheck /> : <IconLink />}{linkCopied ? 'Copied' : 'Copy link to this design'}
+          </button>
+        </div>
       </div>
 
       {/* ── Saved garage ── */}
@@ -311,7 +392,7 @@ export function LiveryDesignerGame() {
           <div className="flex gap-3 overflow-x-auto pb-2">
             {garage.map((l) => (
               <div key={l.id} className="group relative shrink-0 w-32 rounded-xl border border-[#dcd5c6] bg-[#fbf9f4] overflow-hidden">
-                <button onClick={() => setDesign(l.design)} className="block w-full cursor-pointer" title="Load this design">
+                <button onClick={() => replaceDesign(l.design)} className="block w-full cursor-pointer" title="Load this design">
                   {l.thumb ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={l.thumb} alt="Saved livery" className="w-full h-20 object-cover" />
@@ -362,4 +443,7 @@ const IconHeart = () => <Svg><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0
 const IconCheck = () => <Svg><path d="M5 12.5l4.5 4.5L19 7.5" /></Svg>
 const IconDownload = () => <Svg><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14" /></Svg>
 const IconShuffle = () => <Svg><path d="M4 7h3.5c4 0 5 10 9 10H20M4 17h3.5c1.6 0 2.7-1.6 3.6-3.5M14 7.5c.7-.3 1.5-.5 2.5-.5H20M17.5 4.5 20 7l-2.5 2.5M17.5 14.5 20 17l-2.5 2.5" /></Svg>
+const IconUndo = () => <Svg><path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" /></Svg>
+const IconRedo = () => <Svg><path d="m15 14 5-5-5-5" /><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13" /></Svg>
+const IconLink = () => <Svg><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7" /><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" /></Svg>
 const IconReset = () => <Svg><path d="M4 12a8 8 0 1 0 2.3-5.7" /><path d="M4 3.5V7h3.5" /></Svg>

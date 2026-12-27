@@ -37,9 +37,11 @@ interface ShareButtonsProps {
   text: string
   /** The canonical page URL for Facebook's og:url fetch */
   url: string
+  /** Optional: told which button was used (for analytics) */
+  onShare?: (method: 'x' | 'facebook' | 'copy') => void
 }
 
-export function ShareButtons({ text, url }: ShareButtonsProps) {
+export function ShareButtons({ text, url, onShare }: ShareButtonsProps) {
   const [copied, setCopied] = useState(false)
 
   const tweetHref = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`
@@ -47,12 +49,14 @@ export function ShareButtons({ text, url }: ShareButtonsProps) {
 
   function handleFbShare(e: React.MouseEvent) {
     e.preventDefault()
+    onShare?.('facebook')
     window.open(fbHref, 'fb-share', 'width=580,height=400,noopener,noreferrer')
   }
 
   async function handleCopy() {
     const res = await shareResult(text)
     if (res === 'copied' || res === 'shared') {
+      onShare?.('copy')
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
     }
@@ -70,6 +74,7 @@ export function ShareButtons({ text, url }: ShareButtonsProps) {
           href={tweetHref}
           target="_blank"
           rel="noopener noreferrer"
+          onClick={() => onShare?.('x')}
           className={base}
         >
           <XIcon />

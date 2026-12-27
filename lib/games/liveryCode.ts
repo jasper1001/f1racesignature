@@ -18,7 +18,9 @@ export function encodeDesign(design: LiveryDesign): string {
   const finish = FINISHES.findIndex((f) => f.key === design.finish)
   const pattern = PATTERNS.findIndex((p) => p.key === design.pattern)
   const name = design.name.replace(/ /g, '_')
-  return [VERSION, colours, `${finish}${pattern}`, design.number, name].join('-')
+  // Inputs allow 2 digits; older saved designs may hold 3, so trim defensively.
+  const number = design.number.replace(/\D/g, '').slice(0, 2)
+  return [VERSION, colours, `${finish}${pattern}`, number, name].join('-')
 }
 
 export function decodeDesign(code: string): LiveryDesign | null {
