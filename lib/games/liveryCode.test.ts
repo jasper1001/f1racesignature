@@ -50,3 +50,17 @@ test('liveryPath and liveryShareText carry the design link', () => {
   assert.match(liveryShareText(DEFAULT_DESIGN, 'u'), /"YOU" #16/)
   assert.doesNotMatch(liveryShareText({ ...DEFAULT_DESIGN, name: '' }, 'u'), /#16/)
 })
+
+test('presets: the original 8 in order, then the rest of the 2026 grid (14 total)', async () => {
+  const { TEAM_META } = await import('../affiliateProducts.ts')
+  assert.equal(PRESETS.length, 14)
+  assert.deepEqual(PRESETS.slice(0, 8).map((p) => p.id), ['scarlet', 'papaya', 'silver', 'midnight', 'brg', 'carbon', 'inferno', 'stripes'])
+  assert.equal(new Set(PRESETS.map((p) => p.id)).size, 14)
+  assert.equal(new Set(PRESETS.map((p) => p.label)).size, 14)
+  const teamWords = Object.values(TEAM_META).flatMap((t) => t.label.toLowerCase().split(' ')).filter((w) => w.length > 3 && w !== 'racing') // 'Racing Green' is a generic colour
+  for (const p of PRESETS) {
+    assert.deepEqual(decodeDesign(encodeDesign(p.design)), p.design, p.id)
+    for (const w of teamWords) assert.ok(!p.label.toLowerCase().includes(w), `${p.label} contains team word ${w}`)
+    assert.ok(p.design.name.length <= 3, p.id)
+  }
+})

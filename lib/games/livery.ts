@@ -143,6 +143,55 @@ export const PRESETS: Preset[] = [
       finish: 'gloss', pattern: 'stripe', number: '2', name: 'LM',
     },
   },
+  // The rest of the 2026 grid, as team-inspired colour schemes (no logos).
+  {
+    id: 'ocean',
+    label: 'Ocean Blue',
+    design: {
+      colors: { body: '#005aff', nose: '#0a1f5c', wings: '#0a1f5c', sidepods: '#005aff', halo: '#0a1f5c', rims: '#e6e9ef', accent: '#ffffff' },
+      finish: 'gloss', pattern: 'none', number: '23', name: 'OCN',
+    },
+  },
+  {
+    id: 'riviera',
+    label: 'Riviera',
+    design: {
+      colors: { body: '#0b5fd1', nose: '#ff87bc', wings: '#ff87bc', sidepods: '#0b5fd1', halo: '#111111', rims: '#111111', accent: '#ffffff' },
+      finish: 'gloss', pattern: 'none', number: '10', name: 'RIV',
+    },
+  },
+  {
+    id: 'stealth',
+    label: 'Stealth White',
+    design: {
+      colors: { body: '#f2f2f2', nose: '#1a1a1a', wings: '#1a1a1a', sidepods: '#f2f2f2', halo: '#1a1a1a', rims: '#b6babd', accent: '#d6021a' },
+      finish: 'matte', pattern: 'none', number: '31', name: 'STL',
+    },
+  },
+  {
+    id: 'skyline',
+    label: 'Skyline',
+    design: {
+      colors: { body: '#f6f6f6', nose: '#6692ff', wings: '#1b2a59', sidepods: '#6692ff', halo: '#1b2a59', rims: '#1b2a59', accent: '#1b2a59' },
+      finish: 'gloss', pattern: 'none', number: '30', name: 'SKY',
+    },
+  },
+  {
+    id: 'volt',
+    label: 'Volt',
+    design: {
+      colors: { body: '#141414', nose: '#141414', wings: '#00e701', sidepods: '#00e701', halo: '#141414', rims: '#141414', accent: '#ffffff' },
+      finish: 'matte', pattern: 'none', number: '27', name: 'VLT',
+    },
+  },
+  {
+    id: 'goldrush',
+    label: 'Gold Rush',
+    design: {
+      colors: { body: '#141414', nose: '#c9a14a', wings: '#141414', sidepods: '#141414', halo: '#c9a14a', rims: '#c9a14a', accent: '#c9a14a' },
+      finish: 'metallic', pattern: 'none', number: '11', name: 'GR',
+    },
+  },
 ]
 
 // ── Persistence ─────────────────────────────────────────────────────────────────
