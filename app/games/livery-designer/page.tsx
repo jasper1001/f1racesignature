@@ -1,11 +1,12 @@
 import type { Metadata } from 'next'
 import { LiveryDesignerPageBody } from '@/components/games/livery/LiveryDesignerPageBody'
+import { LIVERY_FAQ, faqJsonLd } from '@/lib/games/liveryFaq'
 
 export const metadata: Metadata = {
   title: 'F1 Livery Designer — Customize Your Own 3D F1 Car | F1RaceSignature',
   description:
-    'Design your own Formula 1 car livery in 3D. Paint the bodywork, nose, wings, sidepods and wheels, choose a finish, add your race number and name, then spin the car and share your design.',
-  keywords: ['F1 livery designer', 'design your own F1 car', '3D F1 car customizer', 'F1 car paint game', 'Formula 1 livery editor', 'F1 mini game'],
+    'Free 3D F1 livery maker: paint the bodywork, wings, sidepods and wheels, pick a finish and pattern, add your number and name, then share a link to your exact car or download a poster.',
+  keywords: ['F1 livery designer', 'F1 livery maker', 'F1 livery creator', 'design your own F1 car', '3D F1 car customizer', 'F1 car paint game', 'Formula 1 livery editor', 'F1 mini game'],
   alternates: { canonical: '/games/livery-designer' },
   openGraph: {
     title: 'F1 Livery Designer — Customize Your Own 3D F1 Car',
@@ -43,6 +44,8 @@ export default function LiveryDesignerPage() {
           ],
         },
       }) }} />
+      {/* FAQ rich result: main page only (the /d/ share pages are noindex). */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(LIVERY_FAQ)) }} />
       <LiveryDesignerPageBody />
     </>
   )

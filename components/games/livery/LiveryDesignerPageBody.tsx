@@ -3,7 +3,7 @@ import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
 import { DealCard } from '@/components/affiliate/DealCard'
 import { LiveryDesignerGame } from '@/components/games/LiveryDesignerGame'
-import { GameAbout } from '@/components/games/GameAbout'
+import { LiveryGuide } from '@/components/games/livery/LiveryGuide'
 import type { LiveryDesign } from '@/lib/games/livery'
 
 const ACCENT = '#e0115f'
@@ -65,14 +65,8 @@ export function LiveryDesignerPageBody({ initialDesign }: { initialDesign?: Live
           <LiveryDesignerGame initialDesign={initialDesign} />
         </div>
 
-        <GameAbout
-          title="Design your own F1 livery in 3D"
-          accent={ACCENT}
-          paragraphs={[
-            "A full 3D F1 car model, ready to paint — bodywork, wings, wheels, and finish, all customizable in real time. Spin it around, try color combinations you'd never see on an actual grid, add your own number and name, and see it rendered as a proper 3D livery rather than a flat template.",
-            "Whether you're recreating a favorite team's colors, designing a fantasy livery, or just experimenting with what works visually on an F1 car's surfaces, the result is yours to save and share once you're happy with it.",
-          ]}
-        /><div className="px-4 py-6"><DealCard placement="game_bottom" seed="livery-designer" slot={1} tone="light" /></div>
+        <LiveryGuide accent={ACCENT} />
+        <div className="px-4 py-6"><DealCard placement="game_bottom" seed="livery-designer" slot={1} tone="light" /></div>
       </main>
       <Footer />
     </>
