@@ -1,4 +1,5 @@
 import type { LiveryColors } from '@/lib/games/livery'
+import { isLightColor } from '@/lib/games/liveryColor'
 
 // Side profile of a modern F1 car, nose to the right, painted from a design's
 // zone colours. Plain markup with no hooks so it renders both in the page and
@@ -11,12 +12,6 @@ const VIEW_H = 320
 const OUTLINE = 'rgba(0,0,0,0.22)'
 // Number roundel on the sidepod, in viewBox units.
 const ROUNDEL = { x: 452, y: 206, r: 30 }
-
-function readableOn(hex: string): string {
-  const n = parseInt(hex.replace('#', ''), 16)
-  const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255
-  return 0.299 * r + 0.587 * g + 0.114 * b > 150 ? '#111111' : '#ffffff'
-}
 
 export function CarProfileSvg({ colors, number, width }: { colors: LiveryColors; number: string; width: number }) {
   const height = Math.round((width * VIEW_H) / VIEW_W)
@@ -89,7 +84,7 @@ export function CarProfileSvg({ colors, number, width }: { colors: LiveryColors;
             justifyContent: 'center',
             fontSize: r * (number.length > 1 ? 0.95 : 1.15),
             fontWeight: 800,
-            color: readableOn(colors.accent),
+            color: isLightColor(colors.accent) ? '#111111' : '#ffffff',
             lineHeight: 1,
           }}
         >

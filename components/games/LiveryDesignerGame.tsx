@@ -167,14 +167,32 @@ export function LiveryDesignerGame({ initialDesign }: { initialDesign?: LiveryDe
     setTimeout(() => setJustSaved(false), 1800)
   }
 
+  function fileBase() {
+    return `f1-livery-${design.name || 'design'}-${design.number || ''}`.replace(/\s+/g, '-').toLowerCase()
+  }
+
+  function download(url: string, filename: string) {
+    const a = document.createElement('a')
+    a.href = url
+    a.download = filename
+    a.click()
+  }
+
   function handleDownload() {
     const url = captureRef.current?.()
     if (!url) return
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `f1-livery-${design.name || 'design'}-${design.number || ''}.png`.replace(/\s+/g, '-').toLowerCase()
-    a.click()
+    download(url, `${fileBase()}.png`)
     Analytics.liveryDownload('image')
+  }
+
+  async function handlePoster() {
+    const shot = captureRef.current?.()
+    if (!shot) return
+    try {
+      const { makeLiveryPoster } = await import('@/components/games/livery/poster')
+      download(await makeLiveryPoster(shot, design), `${fileBase()}-poster.png`)
+      Analytics.liveryDownload('poster')
+    } catch { /* poster is best-effort */ }
   }
 
   function handleRandomize() {
@@ -269,12 +287,15 @@ export function LiveryDesignerGame({ initialDesign }: { initialDesign?: LiveryDe
         </div>
 
         {/* Actions */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          <button onClick={handleSave} className="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-sm font-medium text-white transition-all active:scale-95 cursor-pointer" style={{ background: ACCENT }}>
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+          <button onClick={handleSave} className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-sm font-medium text-white transition-all active:scale-95 cursor-pointer" style={{ background: ACCENT }}>
             {justSaved ? <IconCheck /> : <IconHeart />}{justSaved ? 'Saved' : 'Save'}
           </button>
           <button onClick={handleDownload} className="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-sm font-medium border border-[#dcd5c6] bg-[#f3eee3] hover:bg-[#e9e2d3] text-[#1a1712] transition-all active:scale-95 cursor-pointer">
-            <IconDownload />PNG
+            <IconDownload />Image
+          </button>
+          <button onClick={handlePoster} className="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-sm font-medium border border-[#dcd5c6] bg-[#f3eee3] hover:bg-[#e9e2d3] text-[#1a1712] transition-all active:scale-95 cursor-pointer">
+            <IconPoster />Poster
           </button>
           <button onClick={handleRandomize} className="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-sm font-medium border border-[#dcd5c6] bg-[#f3eee3] hover:bg-[#e9e2d3] text-[#1a1712] transition-all active:scale-95 cursor-pointer">
             <IconShuffle />Surprise
@@ -471,6 +492,7 @@ const IconHeart = () => <Svg><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0
 const IconCheck = () => <Svg><path d="M5 12.5l4.5 4.5L19 7.5" /></Svg>
 const IconDownload = () => <Svg><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14" /></Svg>
 const IconShuffle = () => <Svg><path d="M4 7h3.5c4 0 5 10 9 10H20M4 17h3.5c1.6 0 2.7-1.6 3.6-3.5M14 7.5c.7-.3 1.5-.5 2.5-.5H20M17.5 4.5 20 7l-2.5 2.5M17.5 14.5 20 17l-2.5 2.5" /></Svg>
+const IconPoster = () => <Svg><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M5 14l4-4 4 4 2-2 4 4" /></Svg>
 const IconUndo = () => <Svg><path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" /></Svg>
 const IconRedo = () => <Svg><path d="m15 14 5-5-5-5" /><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13" /></Svg>
 const IconLink = () => <Svg><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7" /><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" /></Svg>
