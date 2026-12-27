@@ -45,14 +45,16 @@ function StudioBackdrop() {
 // close, a tall phone viewport backs the camera off. Runs on resize only, so it
 // never fights the user's own orbit / zoom in between.
 const ORBIT_TARGET = new THREE.Vector3(0, 0.1, 0)
+function frameDistance(width: number, height: number): number {
+  return THREE.MathUtils.clamp(10 / Math.min(width / height, 1.8), 6.4, 15)
+}
 function AutoFrame() {
   const camera = useThree((s) => s.camera)
   const width = useThree((s) => s.size.width)
   const height = useThree((s) => s.size.height)
   useEffect(() => {
     if (!width || !height) return
-    const aspect = width / height
-    const dist = THREE.MathUtils.clamp(10 / Math.min(aspect, 1.8), 6.4, 15)
+    const dist = frameDistance(width, height)
     const dir = camera.position.clone().sub(ORBIT_TARGET).normalize()
     camera.position.copy(ORBIT_TARGET).addScaledVector(dir, dist)
     camera.lookAt(ORBIT_TARGET)
@@ -63,13 +65,18 @@ function AutoFrame() {
 // ── Camera views ──────────────────────────────────────────────────────────────
 export type CameraView = 'threeQuarter' | 'side' | 'front' | 'top'
 
-// Directions in car space (nose = +z); rotated by CAR_YAW at use.
+// Directions in car space (nose = +z), rotated by CAR_YAW at use. 'top' leans
+// slightly to the car's side so the car lies flat across the stage, the same
+// way round as the side view.
 const VIEW_DIRS: Record<CameraView, THREE.Vector3> = {
   threeQuarter: new THREE.Vector3(1, 0.45, 1.2),
   side: new THREE.Vector3(1, 0.12, 0),
   front: new THREE.Vector3(0, 0.25, 1),
-  top: new THREE.Vector3(0.001, 1, 0.001),
+  top: new THREE.Vector3(0.2, 1, 0),
 }
+// Framing per view, relative to the stage's auto-framed distance: the car is
+// long, so side-on and overhead shots need to stand further back.
+const VIEW_ZOOM: Record<CameraView, number> = { threeQuarter: 1, side: 1.3, front: 0.9, top: 1.3 }
 const MIN_POLAR = 0.2
 const MAX_POLAR = Math.PI / 2 - 0.02
 const VIEW_MS = 600
@@ -86,16 +93,18 @@ function viewDirection(name: CameraView): THREE.Vector3 {
 
 type Controls = { update: () => void } | null
 
-// Moves the camera to a requested view at its current distance: a 600 ms
+// Moves the camera to a requested, framed view: a 600 ms
 // ease-in-out glide, or a jump for people who prefer reduced motion.
 function CameraRig({ view }: { view?: { name: CameraView; nonce: number } }) {
   const camera = useThree((s) => s.camera)
   const controls = useThree((s) => s.controls) as unknown as Controls
-  const anim = useRef<{ from: THREE.Vector3; to: THREE.Vector3; dist: number; start: number } | null>(null)
+  const width = useThree((s) => s.size.width)
+  const height = useThree((s) => s.size.height)
+  const anim = useRef<{ from: THREE.Vector3; to: THREE.Vector3; fromDist: number; dist: number; start: number } | null>(null)
 
   useEffect(() => {
-    if (!view) return
-    const dist = camera.position.distanceTo(ORBIT_TARGET)
+    if (!view || !width || !height) return
+    const dist = frameDistance(width, height) * VIEW_ZOOM[view.name]
     const to = viewDirection(view.name)
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       anim.current = null
@@ -104,8 +113,10 @@ function CameraRig({ view }: { view?: { name: CameraView; nonce: number } }) {
       controls?.update()
       return
     }
-    const from = camera.position.clone().sub(ORBIT_TARGET).normalize()
-    anim.current = { from, to, dist, start: performance.now() }
+    const fromVec = camera.position.clone().sub(ORBIT_TARGET)
+    anim.current = { from: fromVec.clone().normalize(), to, fromDist: fromVec.length(), dist, start: performance.now() }
+    // Size changes are AutoFrame's job; only a new view request starts a move.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [view, camera, controls])
 
   useFrame(() => {
@@ -115,7 +126,7 @@ function CameraRig({ view }: { view?: { name: CameraView; nonce: number } }) {
     const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2
     const dir = a.from.clone().lerp(a.to, e)
     if (dir.lengthSq() < 1e-6) dir.copy(a.to)
-    camera.position.copy(ORBIT_TARGET).addScaledVector(dir.normalize(), a.dist)
+    camera.position.copy(ORBIT_TARGET).addScaledVector(dir.normalize(), a.fromDist + (a.dist - a.fromDist) * e)
     camera.lookAt(ORBIT_TARGET)
     controls?.update()
     if (t >= 1) anim.current = null
