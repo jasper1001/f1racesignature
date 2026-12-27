@@ -6,6 +6,7 @@
     "dev": "next dev --turbo",
     "prepare": "node -e \"try{require('child_process').execSync('git config core.hooksPath .githooks')}catch(e){}\"",
     "validate": "node scripts/validate-races.mjs",
+    "indexnow": "node scripts/indexnow.mjs",
     "prebuild": "node scripts/validate-races.mjs",
     "build": "next build",
     "start": "next start",
