@@ -69,3 +69,11 @@ test('encodeDesign: a legacy 3-digit number is cut to 2 so the link still opens'
   const code = encodeDesign({ ...DEFAULT_DESIGN, number: '123' })
   assert.equal(decodeDesign(code)?.number, '12')
 })
+
+test('livery data modules are not client-only (the /d/[code] server route decodes with them)', async () => {
+  const { readFileSync } = await import('node:fs')
+  for (const f of ['livery.ts', 'liveryCode.ts']) {
+    const src = readFileSync(new URL(`./${f}`, import.meta.url), 'utf8')
+    assert.doesNotMatch(src, /^\s*['"]use client['"]/, f)
+  }
+})

@@ -132,7 +132,7 @@ test('slotProduct: a second slot with one option renders nothing', () => {
 // ── hasAmazonContent (keeps the Ko-fi fundraiser away from Amazon cards) ─────
 
 test('hasAmazonContent: shop, studio, game pages and driver pages carry Amazon cards', () => {
-  for (const path of ['/shop', '/studio', '/games/lights-out', '/drivers/hamilton']) {
+  for (const path of ['/shop', '/studio', '/games/lights-out', '/games/livery-designer/d/1-abc', '/drivers/hamilton']) {
     assert.equal(hasAmazonContent(path), true, path)
   }
 })

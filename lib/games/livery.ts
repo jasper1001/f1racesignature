@@ -1,5 +1,3 @@
-'use client'
-
 // ── Livery Designer: data model, presets and persistence ────────────────────────
 // A "design" is a small JSON blob describing the colours, finish, pattern and
 // markings of the F1 car. It is rendered in 3D by <F1Car> and saved to
