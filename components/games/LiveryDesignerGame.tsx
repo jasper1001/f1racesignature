@@ -223,7 +223,10 @@ export function LiveryDesignerGame({ initialDesign }: { initialDesign?: LiveryDe
     }`
 
   return (
-    <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(340px,400px)] gap-5 lg:gap-6 items-start">
+    <div className="space-y-5 lg:space-y-6">
+      {/* Stage + controls get their own grid so the pinned stage stops at the
+          end of the designer instead of sliding under the garage and next game. */}
+      <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(340px,400px)] gap-5 lg:gap-6 items-start">
       {/* ── 3D studio stage — pinned on desktop while the controls scroll ── */}
       <div className="flex flex-col gap-3 lg:sticky lg:top-[72px]">
         {showSharedNote && (
@@ -433,10 +436,12 @@ export function LiveryDesignerGame({ initialDesign }: { initialDesign?: LiveryDe
           </button>
         </div>
       </div>
+      </div>
+
 
       {/* ── Saved garage ── */}
       {garage.length > 0 && (
-        <div className="lg:col-span-2">
+        <div>
           <p className="text-[#6b6358] text-[10px] font-mono uppercase tracking-widest mb-2">Your garage</p>
           <div className="flex gap-3 overflow-x-auto pb-2">
             {garage.map((l) => (
@@ -469,7 +474,7 @@ export function LiveryDesignerGame({ initialDesign }: { initialDesign?: LiveryDe
       )}
 
       {/* Next game */}
-      <div className="lg:col-span-2">
+      <div>
         <NextGameCard currentId="livery-designer" />
       </div>
     </div>
