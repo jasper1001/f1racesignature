@@ -6,6 +6,10 @@ import { useGLTF, Decal } from '@react-three/drei'
 import type { LiveryDesign, Finish, Pattern } from '@/lib/games/livery'
 import { makePatternTexture, makeNumberTexture, makeNameTexture } from './textures'
 
+// The car is turned slightly on the stage. Camera views are defined in car
+// space and rotated by this, so 'side' really is side-on.
+export const CAR_YAW = -0.5
+
 // ── Model ───────────────────────────────────────────────────────────────────────
 // "Formula 1 2022 Car" by luis.adrian.villagrana (Sketchfab, CC BY 4.0), prepared
 // in Blender: scaled to real size (5.56 m), +Z = front, +Y = up, ground at y = 0,
@@ -125,7 +129,7 @@ export function F1Car({ design }: { design: LiveryDesign }) {
   })
 
   return (
-    <group position={[0, -0.42, 0]} rotation={[0, -0.5, 0]}>
+    <group position={[0, -0.42, 0]} rotation={[0, CAR_YAW, 0]}>
       {parts.map(({ key, geometry }) => (
         <mesh key={key} geometry={geometry} material={mats[key] ?? fallback} castShadow receiveShadow>
           {/* Decals are projected onto (and clipped to) their parent zone mesh. */}

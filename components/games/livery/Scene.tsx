@@ -1,11 +1,11 @@
 'use client'
 
-import { Canvas, useThree } from '@react-three/fiber'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { OrbitControls, ContactShadows, Environment, Lightformer } from '@react-three/drei'
-import { Suspense, useEffect, type MutableRefObject } from 'react'
+import { Suspense, useEffect, useRef, type MutableRefObject } from 'react'
 import * as THREE from 'three'
 import type { LiveryDesign } from '@/lib/games/livery'
-import { F1Car } from './F1Car'
+import { F1Car, CAR_YAW } from './F1Car'
 
 // Registers a capture() on the parent ref so the toolbar can export a PNG.
 // preserveDrawingBuffer (set on the Canvas gl) keeps the framebuffer readable.
@@ -60,13 +60,78 @@ function AutoFrame() {
   return null
 }
 
+// ── Camera views ──────────────────────────────────────────────────────────────
+export type CameraView = 'threeQuarter' | 'side' | 'front' | 'top'
+
+// Directions in car space (nose = +z); rotated by CAR_YAW at use.
+const VIEW_DIRS: Record<CameraView, THREE.Vector3> = {
+  threeQuarter: new THREE.Vector3(1, 0.45, 1.2),
+  side: new THREE.Vector3(1, 0.12, 0),
+  front: new THREE.Vector3(0, 0.25, 1),
+  top: new THREE.Vector3(0.001, 1, 0.001),
+}
+const MIN_POLAR = 0.2
+const MAX_POLAR = Math.PI / 2 - 0.02
+const VIEW_MS = 600
+const UP = new THREE.Vector3(0, 1, 0)
+
+// Target camera direction for a view, kept inside the orbit limits so the
+// controls never snap it at the end of the move.
+function viewDirection(name: CameraView): THREE.Vector3 {
+  const dir = VIEW_DIRS[name].clone().normalize().applyAxisAngle(UP, CAR_YAW)
+  const s = new THREE.Spherical().setFromVector3(dir)
+  s.phi = THREE.MathUtils.clamp(s.phi, MIN_POLAR + 0.001, MAX_POLAR - 0.001)
+  return new THREE.Vector3().setFromSpherical(s)
+}
+
+type Controls = { update: () => void } | null
+
+// Moves the camera to a requested view at its current distance: a 600 ms
+// ease-in-out glide, or a jump for people who prefer reduced motion.
+function CameraRig({ view }: { view?: { name: CameraView; nonce: number } }) {
+  const camera = useThree((s) => s.camera)
+  const controls = useThree((s) => s.controls) as unknown as Controls
+  const anim = useRef<{ from: THREE.Vector3; to: THREE.Vector3; dist: number; start: number } | null>(null)
+
+  useEffect(() => {
+    if (!view) return
+    const dist = camera.position.distanceTo(ORBIT_TARGET)
+    const to = viewDirection(view.name)
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      anim.current = null
+      camera.position.copy(ORBIT_TARGET).addScaledVector(to, dist)
+      camera.lookAt(ORBIT_TARGET)
+      controls?.update()
+      return
+    }
+    const from = camera.position.clone().sub(ORBIT_TARGET).normalize()
+    anim.current = { from, to, dist, start: performance.now() }
+  }, [view, camera, controls])
+
+  useFrame(() => {
+    const a = anim.current
+    if (!a) return
+    const t = Math.min(1, (performance.now() - a.start) / VIEW_MS)
+    const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2
+    const dir = a.from.clone().lerp(a.to, e)
+    if (dir.lengthSq() < 1e-6) dir.copy(a.to)
+    camera.position.copy(ORBIT_TARGET).addScaledVector(dir.normalize(), a.dist)
+    camera.lookAt(ORBIT_TARGET)
+    controls?.update()
+    if (t >= 1) anim.current = null
+  })
+  return null
+}
+
 export interface SceneProps {
   design: LiveryDesign
   autoRotate: boolean
   captureRef: MutableRefObject<(() => string) | null>
+  /** Requested camera view; a new nonce re-applies the same view. */
+  view?: { name: CameraView; nonce: number }
 }
 
-export default function Scene({ design, autoRotate, captureRef }: SceneProps) {
+export default function Scene({ design, autoRotate, captureRef, view }: SceneProps) {
   return (
     <Canvas
       shadows="soft"
@@ -77,6 +142,7 @@ export default function Scene({ design, autoRotate, captureRef }: SceneProps) {
       <CaptureBridge captureRef={captureRef} />
       <StudioBackdrop />
       <AutoFrame />
+      <CameraRig view={view} />
 
       {/* Key + fill lighting */}
       <ambientLight intensity={0.35} />
@@ -111,11 +177,12 @@ export default function Scene({ design, autoRotate, captureRef }: SceneProps) {
       <ContactShadows position={[0, -0.4, 0]} opacity={0.5} scale={9} blur={2.6} far={4} resolution={1024} color="#332f22" />
 
       <OrbitControls
+        makeDefault
         enablePan={false}
         minDistance={3}
         maxDistance={16}
-        minPolarAngle={0.2}
-        maxPolarAngle={Math.PI / 2 - 0.02}
+        minPolarAngle={MIN_POLAR}
+        maxPolarAngle={MAX_POLAR}
         autoRotate={autoRotate}
         autoRotateSpeed={1.1}
         target={ORBIT_TARGET}

@@ -14,6 +14,7 @@ import { createHistory, pushHistory, undoHistory, redoHistory, canUndo, canRedo 
 import { isTypingTarget } from '@/lib/games/liveryKeys'
 import { Analytics } from '@/lib/analytics'
 import { SITE_URL } from '@/lib/site'
+import type { CameraView } from '@/components/games/livery/Scene'
 
 const ACCENT = '#e0115f'
 
@@ -27,6 +28,13 @@ const Scene = dynamic(() => import('@/components/games/livery/Scene'), {
   ),
 })
 
+const VIEWS: { name: CameraView; label: string }[] = [
+  { name: 'threeQuarter', label: '3/4' },
+  { name: 'side', label: 'Side' },
+  { name: 'front', label: 'Front' },
+  { name: 'top', label: 'Top' },
+]
+
 function randomHex(): string {
   return '#' + Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, '0')
 }
@@ -37,6 +45,7 @@ export function LiveryDesignerGame({ initialDesign }: { initialDesign?: LiveryDe
   const design = hist.present
   const [showSharedNote, setShowSharedNote] = useState(Boolean(initialDesign))
   const [linkCopied, setLinkCopied] = useState(false)
+  const [view, setView] = useState<{ name: CameraView; nonce: number }>()
   const [autoRotate, setAutoRotate] = useState(true)
   const [garage, setGarage] = useState<SavedLivery[]>([])
   const [justSaved, setJustSaved] = useState(false)
@@ -107,6 +116,12 @@ export function LiveryDesignerGame({ initialDesign }: { initialDesign?: LiveryDe
       Analytics.liverySharedOpened()
     }
   }, [initialDesign])
+
+  function showView(name: CameraView) {
+    setAutoRotate(false)
+    setView((v) => ({ name, nonce: (v?.nonce ?? 0) + 1 }))
+    Analytics.liveryCamera(name)
+  }
 
   function startFresh() {
     replaceDesign(DEFAULT_DESIGN)
@@ -206,7 +221,7 @@ export function LiveryDesignerGame({ initialDesign }: { initialDesign?: LiveryDe
           className="relative overflow-hidden rounded-2xl border border-[#dcd5c6] h-[62vh] min-h-[360px] lg:h-[calc(100dvh-200px)] lg:min-h-[540px] [&:fullscreen]:h-screen [&:fullscreen]:rounded-none [&:fullscreen]:border-0"
           style={{ background: '#e8e2d5' }}
         >
-          <Scene design={design} autoRotate={autoRotate} captureRef={captureRef} />
+          <Scene design={design} autoRotate={autoRotate} captureRef={captureRef} view={view} />
 
           <div className="absolute top-3 right-3 flex gap-2">
             <button onClick={undo} disabled={!canUndo(hist)} className={`${stageBtn} disabled:opacity-40 disabled:cursor-default`} aria-label="Undo" title="Undo (Ctrl+Z)">
@@ -235,9 +250,22 @@ export function LiveryDesignerGame({ initialDesign }: { initialDesign?: LiveryDe
             </p>
           </div>
 
-          <p className="absolute bottom-3 left-3 text-[10px] font-mono uppercase tracking-widest text-[#1a1712]/55">
+          <p className="absolute bottom-3 left-3 hidden md:block text-[10px] font-mono uppercase tracking-widest text-[#1a1712]/55">
             Drag to orbit · scroll to zoom
           </p>
+
+          {/* Camera views */}
+          <div className="absolute bottom-3 right-3 flex gap-1 rounded-lg bg-[#1a1712]/80 p-1 backdrop-blur" role="group" aria-label="Camera view">
+            {VIEWS.map((v) => (
+              <button
+                key={v.name}
+                onClick={() => showView(v.name)}
+                className={`px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer transition-colors ${view?.name === v.name ? 'bg-white text-[#1a1712]' : 'text-white hover:bg-white/15'}`}
+              >
+                {v.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Actions */}
