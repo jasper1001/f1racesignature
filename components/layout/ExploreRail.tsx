@@ -62,7 +62,7 @@ const FEATURES: Feature[] = [
   {
     label: `${SEASON} Season`,
     href: '/results',
-    desc: 'Live standings',
+    desc: 'Standings & results',
     icon: (
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path d="M6 9a6 6 0 0 0 12 0V3H6v6z M9 21h6 M12 15v6 M6 5H3v2a3 3 0 0 0 3 3 M18 5h3v2a3 3 0 0 1-3 3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>

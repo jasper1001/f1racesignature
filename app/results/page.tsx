@@ -9,9 +9,11 @@ import {
   getPastSeason,
   getSeasonPodiums,
   getSeasonDriverBreakdowns,
+  getSchedule,
   teamColor,
   formatRaceDate,
 } from '@/lib/f1api'
+import { isSeasonComplete, nextSeason, weekendLabel } from '@/lib/season'
 import type { DriverStanding, ConstructorStanding, RacePodium } from '@/lib/f1api'
 import { findStudioLapsForWinners } from '@/lib/serverData'
 import { DriverStandingsTable } from '@/components/results/DriverStandingsTable'
@@ -24,20 +26,23 @@ export const revalidate = 3600
 type StudioLink = { driverId: string; raceId: string }
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { round, standings } = await getDriverStandings()
+  const [season, { round, standings }, schedule] = await Promise.all([getSeason(), getDriverStandings(), getSchedule()])
   const leader = standings[0]
-  const roundSuffix = round && round !== '0' ? ` — After Round ${round}` : ''
-  const title = `F1 2026 Standings & Results${roundSuffix}`
-  const description = leader
-    ? `Live 2026 Formula 1 standings: ${leader.Driver.givenName} ${leader.Driver.familyName} leads on ${leader.points} points after round ${round}. Full driver and constructor standings, latest results, and the race calendar — real F1 data, updated automatically.`
-    : 'Live 2026 Formula 1 results, driver and constructor standings, and the full race calendar — real data, updated automatically.'
+  const final = isSeasonComplete(schedule, Date.now()) && standings.length > 0
+  const roundSuffix = final ? ' — Final' : round && round !== '0' ? ` — After Round ${round}` : ''
+  const title = `F1 ${season} Standings & Results${roundSuffix}`
+  const description = !leader
+    ? `F1 ${season} results, driver and constructor standings, and the full race calendar — real data, updated after every race.`
+    : final
+      ? `Final ${season} Formula 1 standings: ${leader.Driver.givenName} ${leader.Driver.familyName} is world champion on ${leader.points} points after ${round} rounds. Full driver and constructor standings and every race result — real F1 data.`
+      : `Live ${season} Formula 1 standings: ${leader.Driver.givenName} ${leader.Driver.familyName} leads on ${leader.points} points after round ${round}. Full driver and constructor standings, latest results, and the race calendar — real F1 data, updated automatically.`
   return {
     title,
     description,
     keywords: [
-      'F1 2026 standings', 'Formula 1 2026 results', 'F1 driver standings 2026',
-      'F1 constructor standings 2026', 'Formula 1 championship 2026', 'F1 race results',
-      'F1 points table 2026', 'Formula 1 season 2026', 'F1 live standings',
+      `F1 ${season} standings`, `Formula 1 ${season} results`, `F1 driver standings ${season}`,
+      `F1 constructor standings ${season}`, `Formula 1 championship ${season}`, 'F1 race results',
+      `F1 points table ${season}`, `Formula 1 season ${season}`, final ? `F1 ${season} champion` : 'F1 live standings',
     ],
     alternates: { canonical: '/results' },
     openGraph: {
@@ -47,7 +52,7 @@ export async function generateMetadata(): Promise<Metadata> {
       type: 'website',
       siteName: 'F1RaceSignature',
       locale: 'en_US',
-      images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'F1 2026 Season Standings — F1RaceSignature' }],
+      images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: `F1 ${season} Season Standings — F1RaceSignature` }],
     },
     twitter: {
       card: 'summary_large_image',
@@ -62,7 +67,10 @@ export default async function ResultsPage() {
   const season = await getSeason()
   const pastYears = Array.from({ length: 13 }, (_, i) => String(Number(season) - 1 - i))
 
-  const [driverData, constructors, lastRace, podiums, breakdowns, ...pastSeasons] = await Promise.all([
+  const upcomingSeason = nextSeason(season)
+  const [schedule, nextSchedule, driverData, constructors, lastRace, podiums, breakdowns, ...pastSeasons] = await Promise.all([
+    getSchedule(),
+    getSchedule(upcomingSeason),
     getDriverStandings(),
     getConstructorStandings(),
     getLastRaceResults(),
@@ -72,6 +80,11 @@ export default async function ResultsPage() {
   ])
 
   const { round, standings: drivers } = driverData
+  const final = isSeasonComplete(schedule, Date.now()) && drivers.length > 0
+  const opener = schedule[0]
+  // After the last round the calendar card points at next season's schedule.
+  const calendarSeason = final && nextSchedule.length > 0 ? upcomingSeason : season
+  const calendarOpener = final ? nextSchedule[0] : undefined
 
   // Match each current-season winner to a curated Studio lap — but only where we
   // actually have real telemetry for that driver + circuit + year.
@@ -87,10 +100,12 @@ export default async function ResultsPage() {
   const standingsCard: StandingsCardSpec | null = drivers.length
     ? {
         type: 'standings',
-        eyebrow: round !== '0' ? `Formula 1 ${season} · After Round ${round}` : `Formula 1 ${season}`,
-        title: 'Driver Standings',
+        eyebrow: final ? `Formula 1 ${season} · Final` : round !== '0' ? `Formula 1 ${season} · After Round ${round}` : `Formula 1 ${season}`,
+        title: final ? 'Final Driver Standings' : 'Driver Standings',
         sub: leader
-          ? `${leader.Driver.givenName} ${leader.Driver.familyName} leads on ${leader.points} points`
+          ? final
+            ? `${leader.Driver.givenName} ${leader.Driver.familyName} — world champion on ${leader.points} points`
+            : `${leader.Driver.givenName} ${leader.Driver.familyName} leads on ${leader.points} points`
           : undefined,
         credit: 'Real F1 data · Jolpica API',
         rows: drivers.slice(0, 10).map((d) => ({
@@ -106,10 +121,12 @@ export default async function ResultsPage() {
   const constructorsCard: StandingsCardSpec | null = constructors.length
     ? {
         type: 'standings',
-        eyebrow: round !== '0' ? `Formula 1 ${season} · After Round ${round}` : `Formula 1 ${season}`,
-        title: 'Constructor Standings',
+        eyebrow: final ? `Formula 1 ${season} · Final` : round !== '0' ? `Formula 1 ${season} · After Round ${round}` : `Formula 1 ${season}`,
+        title: final ? 'Final Constructor Standings' : 'Constructor Standings',
         sub: teamLeader
-          ? `${teamLeader.Constructor.name} leads on ${teamLeader.points} points`
+          ? final
+            ? `${teamLeader.Constructor.name} — constructors' champion on ${teamLeader.points} points`
+            : `${teamLeader.Constructor.name} leads on ${teamLeader.points} points`
           : undefined,
         credit: 'Real F1 data · Jolpica API',
         rows: constructors.slice(0, 10).map((c) => ({
@@ -178,7 +195,7 @@ export default async function ResultsPage() {
           />
           <div className="relative max-w-4xl mx-auto px-6 text-center">
             <p className="text-[#d4a017] text-xs font-medium uppercase tracking-widest mb-4">
-              Live · Real F1 Data
+              {final ? 'Final · Real F1 Data' : 'Live · Real F1 Data'}
             </p>
             <h1
               className="text-4xl md:text-6xl text-white mb-4 font-display"
@@ -186,8 +203,9 @@ export default async function ResultsPage() {
               {season} Season
             </h1>
             <p className="text-white/65 text-base md:text-lg max-w-xl mx-auto">
-              Driver and constructor standings, race results, and the full calendar —
-              {round !== '0' ? ` after round ${round}.` : ' updated automatically.'}
+              {final
+                ? `Final driver and constructor standings and every race result — all ${round} rounds complete.`
+                : <>Driver and constructor standings, race results, and the full calendar —{round !== '0' ? ` after round ${round}.` : ' updated automatically.'}</>}
             </p>
           </div>
         </div>
@@ -195,18 +213,59 @@ export default async function ResultsPage() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 space-y-16">
           {drivers.length === 0 ? (
             <div className="text-center py-20">
-              <p className="text-white/65 text-sm">
-                Live standings are temporarily unavailable. Please check back shortly.
-              </p>
+              {opener && Date.now() < new Date(`${opener.date}T00:00:00Z`).getTime() ? (
+                <>
+                  <p className="text-white text-lg font-display mb-2">The {season} season starts soon</p>
+                  <p className="text-white/65 text-sm mb-6">
+                    Standings appear here after round 1 — the {opener.raceName}, {weekendLabel(opener)} {season}.
+                  </p>
+                  <a href="/schedule" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#d4a017] text-black text-sm font-semibold hover:bg-[#e8b84b] transition-colors">
+                    See the {season} schedule
+                  </a>
+                </>
+              ) : (
+                <p className="text-white/65 text-sm">
+                  Live standings are temporarily unavailable. Please check back shortly.
+                </p>
+              )}
             </div>
           ) : (
             <>
+              {/* Champion banner — once the final round has run */}
+              {final && leader && (
+                <section className="rounded-2xl border border-[#d4a017]/30 bg-gradient-to-br from-[#d4a017]/[0.08] to-transparent p-6 md:p-8">
+                  <p className="text-[#d4a017] text-xs font-mono uppercase tracking-widest mb-3">{season} World Champions</p>
+                  <div className="grid sm:grid-cols-2 gap-5">
+                    <div className="flex items-center gap-4">
+                      <span className="w-1.5 h-12 rounded-full" style={{ background: teamColor(leader.Constructors.at(-1)?.constructorId ?? '') }} aria-hidden="true" />
+                      <div>
+                        <p className="text-white/65 text-xs uppercase tracking-wider mb-1">Drivers</p>
+                        <p className="text-white text-2xl md:text-3xl font-display">{leader.Driver.givenName} {leader.Driver.familyName}</p>
+                        <p className="text-white/75 text-sm font-mono mt-1">
+                          {leader.Constructors.at(-1)?.name} · {leader.points} pts · {leader.wins} wins
+                        </p>
+                      </div>
+                    </div>
+                    {teamLeader && (
+                      <div className="flex items-center gap-4">
+                        <span className="w-1.5 h-12 rounded-full" style={{ background: teamColor(teamLeader.Constructor.constructorId) }} aria-hidden="true" />
+                        <div>
+                          <p className="text-white/65 text-xs uppercase tracking-wider mb-1">Constructors</p>
+                          <p className="text-white text-2xl md:text-3xl font-display">{teamLeader.Constructor.name}</p>
+                          <p className="text-white/75 text-sm font-mono mt-1">{teamLeader.points} pts · {teamLeader.wins} wins</p>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </section>
+              )}
+
               {/* Latest race podium */}
               {lastRace?.Results && lastRace.Results.length >= 3 && (
                 <section>
                   <div className="flex items-start justify-between gap-4">
                     <SectionHeading
-                      eyebrow="Most Recent Race"
+                      eyebrow={final ? 'Final Race' : 'Most Recent Race'}
                       title={lastRace.raceName}
                       sub={`${lastRace.Circuit.circuitName} · ${formatRaceDate(lastRace.date)}`}
                     />
@@ -250,14 +309,16 @@ export default async function ResultsPage() {
               {/* Driver standings */}
               <section>
                 <div className="flex items-start justify-between gap-4">
-                  <SectionHeading eyebrow="Championship" title="Driver Standings" />
+                  <SectionHeading eyebrow="Championship" title={final ? 'Final Driver Standings' : 'Driver Standings'} />
                   {standingsCard && (
                     <ShareCardButton
                       spec={standingsCard}
                       filename={`f1racesignature-${season}-driver-standings.png`}
                       shareText={
                         leader
-                          ? `F1 ${season} standings after round ${round}: ${leader.Driver.givenName} ${leader.Driver.familyName} leads on ${leader.points} pts 🏁 ${SITE_URL}/results`
+                          ? final
+                            ? `F1 ${season} final standings: ${leader.Driver.givenName} ${leader.Driver.familyName} is world champion on ${leader.points} pts 🏁 ${SITE_URL}/results`
+                            : `F1 ${season} standings after round ${round}: ${leader.Driver.givenName} ${leader.Driver.familyName} leads on ${leader.points} pts 🏁 ${SITE_URL}/results`
                           : `F1 ${season} driver standings 🏁 ${SITE_URL}/results`
                       }
                     />
@@ -273,14 +334,16 @@ export default async function ResultsPage() {
               {constructors.length > 0 && (
                 <section>
                   <div className="flex items-start justify-between gap-4">
-                    <SectionHeading eyebrow="Championship" title="Constructor Standings" />
+                    <SectionHeading eyebrow="Championship" title={final ? 'Final Constructor Standings' : 'Constructor Standings'} />
                     {constructorsCard && (
                       <ShareCardButton
                         spec={constructorsCard}
                         filename={`f1racesignature-${season}-constructor-standings.png`}
                         shareText={
                           teamLeader
-                            ? `F1 ${season} constructor standings after round ${round}: ${teamLeader.Constructor.name} leads on ${teamLeader.points} pts 🏁 ${SITE_URL}/results`
+                            ? final
+                              ? `F1 ${season} final constructor standings: ${teamLeader.Constructor.name} are champions on ${teamLeader.points} pts 🏁 ${SITE_URL}/results`
+                              : `F1 ${season} constructor standings after round ${round}: ${teamLeader.Constructor.name} leads on ${teamLeader.points} pts 🏁 ${SITE_URL}/results`
                             : `F1 ${season} constructor standings 🏁 ${SITE_URL}/results`
                         }
                       />
@@ -298,7 +361,9 @@ export default async function ResultsPage() {
                   <SectionHeading
                     eyebrow="Race by Race"
                     title={`${season} Race Results`}
-                    sub={`${podiums.length} ${podiums.length === 1 ? 'round' : 'rounds'} completed — winner and podium for each.`}
+                    sub={final
+                      ? `All ${podiums.length} rounds — winner and podium for each.`
+                      : `${podiums.length} ${podiums.length === 1 ? 'round' : 'rounds'} completed — winner and podium for each.`}
                   />
                   <div className="mt-6">
                     <RaceResultsList podiums={podiums} studioLinks={studioLinks} />
@@ -324,11 +389,12 @@ export default async function ResultsPage() {
                     <div>
                       <p className="text-[#d4a017] text-xs font-medium uppercase tracking-widest mb-2">Calendar</p>
                       <h2 className="text-2xl md:text-3xl text-white font-display">
-                        {season} Race Schedule
+                        {calendarSeason} Race Schedule
                       </h2>
                       <p className="text-white/65 text-sm mt-2 max-w-md">
-                        Every Grand Prix with Practice, Qualifying, Sprint and Race times — converted to your
-                        local timezone, plus a live countdown to the next session.
+                        {calendarOpener
+                          ? `${nextSchedule.length} rounds, starting with the ${calendarOpener.raceName} on ${weekendLabel(calendarOpener)} ${calendarSeason}. Session times shown in your local timezone as they're confirmed.`
+                          : 'Every Grand Prix with Practice, Qualifying, Sprint and Race times — converted to your local timezone, plus a live countdown to the next session.'}
                       </p>
                     </div>
                     <span className="inline-flex items-center gap-2 px-5 py-3 bg-white/5 text-white font-medium rounded-xl border border-white/10 group-hover:bg-[#d4a017] group-hover:text-black group-hover:border-[#d4a017] transition-all whitespace-nowrap self-start">
@@ -356,7 +422,7 @@ export default async function ResultsPage() {
               )}
 
               <p className="text-center text-white/65 text-xs pt-4">
-                Live data via the Jolpica F1 API (Ergast successor). Updates hourly.
+                Data via the Jolpica F1 API (Ergast successor). Updates hourly.
               </p>
             </>
           )}
