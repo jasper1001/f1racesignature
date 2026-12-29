@@ -16,6 +16,78 @@ export interface Article {
 
 export const ARTICLES: Article[] = [
   {
+    slug: 'f1-2026-season-review',
+    title: 'F1 2026 Season Review: How Kimi Antonelli Won the World Championship',
+    description: 'Ten wins, eighteen podiums and the title sealed in Mexico City with four rounds to spare: a race-by-race look back at the 2026 Formula 1 season, from Mercedes\' fast start to Max Verstappen\'s late charge.',
+    date: '2026-12-29',
+    readMinutes: 9,
+    category: 'F1 2026',
+    intro: 'The first season of Formula 1\'s new 2026 rules ended with a new name on the trophy. Andrea Kimi Antonelli won the drivers\' championship for Mercedes with 442 points, ten Grand Prix wins and eighteen podiums from 23 rounds, and Mercedes took the constructors\' title with 736 points and 13 wins. Here is how the season unfolded, round by round, and the numbers that defined it.',
+    sections: [
+      {
+        heading: 'The Final Standings at a Glance',
+        paragraphs: [
+          'Antonelli finished 101 points clear of Max Verstappen (341), with George Russell third on 294. Behind them, the fight for fourth was decided by a single point: Lando Norris scored 284 to Lewis Hamilton\'s 283, with Charles Leclerc sixth on 262 and Oscar Piastri seventh on 200. Isack Hadjar was the best of the rest in eighth on 130 points, ahead of Liam Lawson (91) and Pierre Gasly (54).',
+          'In the constructors\' championship Mercedes (736) finished well clear of Ferrari (545). Third place went down to the wire: Red Bull scored 485 points to McLaren\'s 484. Six different drivers won Grands Prix during the season — Antonelli (10), Verstappen (5), Russell (3), Norris (3), Hamilton (1) and Leclerc (1).',
+        ],
+      },
+      {
+        heading: 'A Mercedes Start: Australia to Monaco',
+        paragraphs: [
+          'The season opened in Melbourne on 8 March with a Mercedes one-two: Russell converted pole into victory ahead of Antonelli, with Leclerc third for Ferrari. A week later in Shanghai the order flipped. Antonelli took pole and the first Grand Prix win of his career, leading Russell home in another Mercedes one-two, while Russell had won the Sprint the day before and Hamilton completed the podium.',
+          'That Chinese win started a run that shaped the whole championship. Antonelli won again from pole at Suzuka — taking the championship lead for the first time, 72 points to Russell\'s 63 — then won from pole in Miami, where Norris had taken the Sprint. In Canada, Russell claimed pole and the Sprint but retired from the Grand Prix, and Antonelli won from second on the grid. Monaco completed the sequence: pole and victory for Antonelli, with Hamilton second and Hadjar third for Red Bull.',
+          'Five consecutive wins, from China to Monaco, left Antonelli on 156 points after six rounds — 66 clear of Hamilton in second. Verstappen, by contrast, retired in both China and Monaco, and his first podium of the year did not come until Canada.',
+        ],
+      },
+      {
+        heading: 'Summer: Ferrari Breaks Through and the Field Closes Up',
+        paragraphs: [
+          'The run ended in Barcelona, where Antonelli retired and Hamilton won from second on the grid — his first Grand Prix victory for Ferrari. Russell won from pole in Austria with Verstappen second, and at Silverstone Leclerc won from second on the grid to give Ferrari a second win in three races. Silverstone was Antonelli\'s most difficult weekend: he took pole and won the Sprint, but finished the Grand Prix fifteenth, out of the points.',
+          'He responded immediately at Spa with pole and victory, while Russell retired. McLaren then had their best spell of the year: Norris won from pole in Hungary and again at Zandvoort, where Russell won the Sprint and Verstappen retired for the third time. Even so, Antonelli kept scoring — third in Hungary from seventh on the grid, second in the Netherlands — and after Zandvoort his lead had grown to 59 points over Russell and Hamilton, who were tied on 183.',
+        ],
+      },
+      {
+        heading: 'Monza: The Drive of the Season',
+        paragraphs: [
+          'The Italian Grand Prix produced the result of the year. Pierre Gasly put his Alpine on pole, while Antonelli started nineteenth. He won anyway, leading Russell and Verstappen home in front of his home crowd — the lowest grid position any winner started from all season. A week later he won again on Madrid\'s new circuit, from second on the grid, with Verstappen second and pole-sitter Norris third.',
+          'Russell answered with pole and victory in Baku, but with eight rounds to go Antonelli\'s lead stood at 66 points, and the title was within reach.',
+        ],
+      },
+      {
+        heading: 'Verstappen\'s Late Charge',
+        paragraphs: [
+          'Verstappen did not win any of the first fifteen races. He then won five of the last eight. His first victory came from pole at the Bahrain Grand Prix, held at the Sepang circuit in Malaysia, and he followed it in Singapore with pole, the Sprint win and the Grand Prix — the last Sprint of the season.',
+          'He won again from fifth on the grid in Mexico City, from the front in Las Vegas, and from fourth in the Abu Dhabi finale. In between he was second in Brazil after starting 21st. That run lifted him from outside the top three to runner-up in the championship, passing Russell and Hamilton in the final rounds.',
+          'Red Bull\'s other driver also finished the season strongly. Hadjar scored three podiums — Monaco, Baku and Brazil — and took pole position in Abu Dhabi, helping Red Bull edge McLaren for third in the constructors\' standings by one point.',
+        ],
+      },
+      {
+        heading: 'Sealing the Title in Mexico City',
+        paragraphs: [
+          'Antonelli won the United States Grand Prix from pole in Austin, extending his lead to 123 points with five races left. In Mexico City on 1 November he finished third behind Verstappen and Hamilton, who had started from pole. That result put him 119 points clear of Verstappen with only four Grands Prix — a maximum of 100 points — remaining, making him world champion with four rounds to spare.',
+          'Born on 25 August 2006, Antonelli was 20 years and 68 days old when he clinched the title. That makes him the youngest world champion in Formula 1 history, taking the record from Sebastian Vettel, who was 23 years and 134 days old when he won the 2010 championship.',
+          'He did not ease off afterwards. Norris won in Brazil and Verstappen in Las Vegas, where Piastri finished third from seventeenth on the grid. Antonelli then won in Qatar from second on the grid, his tenth victory of the year, and finished third behind Verstappen and Piastri at the Abu Dhabi finale on 6 December.',
+        ],
+      },
+      {
+        heading: 'The Numbers Behind the Championship',
+        paragraphs: [
+          'Antonelli\'s season in figures: 10 wins, 8 pole positions and 18 podiums from 23 Grands Prix, plus a Sprint win at Silverstone. His only Grand Prix retirement came in Barcelona, and Silverstone was the only other race in which he failed to score.',
+          'Russell matched his teammate\'s early pace — six poles, three Grand Prix wins and three Sprint wins, the most of anyone — but two retirements, in Canada and Belgium, cost him dearly. Verstappen finished on the podium 14 times despite three retirements. Norris won three times and took four poles, while Piastri finished seventh without a Grand Prix win.',
+          'Further down the order, Audi scored 29 points to finish eighth in the constructors\' championship, while Cadillac, in its first season in Formula 1, did not score a point.',
+        ],
+      },
+      {
+        heading: 'Looking Ahead to 2027',
+        paragraphs: [
+          'The 2027 calendar has 24 rounds and 10 Sprint weekends. Pre-season testing takes place in Bahrain from 24 to 27 February, and the season opens there on 12–14 March. Portimão and Istanbul Park, last raced in 2021, return to the calendar, with Türkiye subject to FIA circuit homologation, and the season again finishes in Abu Dhabi, on 10–12 December.',
+          'You can see every round on our schedule page, with session times in your own timezone as soon as they are published, and the full 2026 results and final standings on our season page. Antonelli starts 2027 as the champion to beat — and the last eight races of 2026 suggest Verstappen will be the man trying hardest to beat him.',
+        ],
+      },
+    ],
+  },
+
+  {
     slug: '10-greatest-f1-laps',
     title: 'The 10 Greatest Formula 1 Laps of All Time',
     description: 'From Senna\'s supernatural Monaco 1984 qualifying lap to Verstappen\'s championship decider at Abu Dhabi 2021 — the single laps that defined Formula 1 history.',
