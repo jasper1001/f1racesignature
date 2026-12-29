@@ -7,6 +7,9 @@
  */
 
 import { SEASON } from '@/lib/site'
+import { STATIC_CALENDARS } from '@/lib/calendars'
+import { collectPages } from '@/lib/paginate'
+import { isSeasonComplete, nextSeason } from '@/lib/season'
 
 const BASE = 'https://api.jolpi.ca/ergast/f1'
 const REVALIDATE = 3600 // 1 hour
@@ -110,9 +113,44 @@ export async function getConstructorStandings(): Promise<ConstructorStanding[]> 
   return data?.MRData?.StandingsTable?.StandingsLists?.[0]?.ConstructorStandings ?? []
 }
 
-export async function getSchedule(): Promise<Race[]> {
-  const data = await getJson<{ MRData: { RaceTable: { Races: Race[] } } }>(`${SEASON}.json`)
-  return data?.MRData?.RaceTable?.Races ?? []
+/**
+ * A season's race calendar. Falls back to the hand-maintained calendar in
+ * lib/calendars when the API hasn't published that year yet (dates only, no
+ * session times) — the live data takes over automatically once it appears.
+ */
+export async function getSchedule(year: string = SEASON): Promise<Race[]> {
+  const data = await getJson<{ MRData: { RaceTable: { Races: Race[] } } }>(`${year}.json`)
+  const races = data?.MRData?.RaceTable?.Races ?? []
+  return races.length > 0 ? races : (STATIC_CALENDARS[year] ?? [])
+}
+
+export interface DisplaySchedule {
+  season: string
+  races: Race[]
+  /** True when the current season is over and this is the next one's calendar. */
+  isNext: boolean
+  /** True when no session times are published yet (every time shows as TBC). */
+  timesTbc: boolean
+}
+
+/**
+ * The calendar the schedule pages should show: the current season's, or — once
+ * its final round has finished — the next season's, if that calendar is known.
+ */
+export async function getDisplaySchedule(now: number = Date.now()): Promise<DisplaySchedule> {
+  const current = await getSchedule()
+  let season = SEASON
+  let races = current
+  let isNext = false
+  if (isSeasonComplete(current, now)) {
+    const upcoming = await getSchedule(nextSeason(SEASON))
+    if (upcoming.length > 0) {
+      season = nextSeason(SEASON)
+      races = upcoming
+      isNext = true
+    }
+  }
+  return { season, races, isNext, timesTbc: races.length > 0 && races.every((r) => !r.time) }
 }
 
 export interface RacePodium {
@@ -287,26 +325,19 @@ function isDnf(positionText: string | undefined, status: string): boolean {
   return true
 }
 
-// Fetch every result row for a season, following pagination (Jolpica caps limit at 100).
+// Fetch every result row for a season, one page at a time (Jolpica caps limit at
+// 100 and rate-limits bursts). Returns null when any page couldn't be fetched, so
+// callers never present a partial season as the whole thing.
 async function fetchAllResultRaces(
   endpoint: 'results' | 'sprint',
   year: string,
-): Promise<Race[]> {
-  type Page = { MRData: { total: string; RaceTable: { Races: Race[] } } }
-  const url = (offset: number) => `${year}/${endpoint}.json?limit=100&offset=${offset}`
-
-  const first = await getJson<Page>(url(0))
-  if (!first) return []
-  const total = Number(first.MRData.total) || 0
-  const races: Race[] = [...(first.MRData.RaceTable.Races ?? [])]
-
-  const offsets: number[] = []
-  for (let o = 100; o < total; o += 100) offsets.push(o)
-  const rest = await Promise.all(offsets.map((o) => getJson<Page>(url(o))))
-  for (const page of rest) {
-    if (page) races.push(...(page.MRData.RaceTable.Races ?? []))
-  }
-  return races
+): Promise<Race[] | null> {
+  type ApiPage = { MRData: { total: string; RaceTable: { Races: Race[] } } }
+  const { items, complete } = await collectPages(async (offset) => {
+    const page = await getJson<ApiPage>(`${year}/${endpoint}.json?limit=100&offset=${offset}`)
+    return page ? { total: Number(page.MRData.total) || 0, items: page.MRData.RaceTable.Races ?? [] } : null
+  }, 100)
+  return complete ? items : null
 }
 
 // Build a map of driverId → their round-by-round scoring for the season. Includes
@@ -319,6 +350,7 @@ export async function getSeasonDriverBreakdowns(
     fetchAllResultRaces('results', year),
     fetchAllResultRaces('sprint', year),
   ])
+  if (!raceRaces || !sprintRaces) return {}
 
   const byDriver = new Map<string, Map<string, DriverRaceEntry>>()
 

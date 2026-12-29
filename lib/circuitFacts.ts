@@ -95,6 +95,8 @@ const CIRCUIT_TZ: Record<string, string> = {
   monza: 'Europe/Rome', baku: 'Asia/Baku', marina_bay: 'Asia/Singapore',
   americas: 'America/Chicago', rodriguez: 'America/Mexico_City', interlagos: 'America/Sao_Paulo',
   vegas: 'America/Los_Angeles', losail: 'Asia/Qatar', yas_marina: 'Asia/Dubai',
+  madring: 'Europe/Madrid', portimao: 'Europe/Lisbon', istanbul: 'Europe/Istanbul',
+  sepang: 'Asia/Kuala_Lumpur',
 }
 
 export function circuitTz(circuitId: string): string | null {
