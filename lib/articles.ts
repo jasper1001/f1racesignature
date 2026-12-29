@@ -20,7 +20,7 @@ export const ARTICLES: Article[] = [
     title: 'F1 2026 Season Review: How Kimi Antonelli Won the World Championship',
     description: 'Ten wins, eighteen podiums and the title sealed in Mexico City with four rounds to spare: a race-by-race look back at the 2026 Formula 1 season, from Mercedes\' fast start to Max Verstappen\'s late charge.',
     date: '2026-12-29',
-    readMinutes: 9,
+    readMinutes: 7,
     category: 'F1 2026',
     intro: 'The first season of Formula 1\'s new 2026 rules ended with a new name on the trophy. Andrea Kimi Antonelli won the drivers\' championship for Mercedes with 442 points, ten Grand Prix wins and eighteen podiums from 23 rounds, and Mercedes took the constructors\' title with 736 points and 13 wins. Here is how the season unfolded, round by round, and the numbers that defined it.',
     sections: [
