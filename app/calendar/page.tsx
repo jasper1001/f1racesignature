@@ -23,6 +23,7 @@ const FLAGS: Record<string, string> = {
   Italy: '🇮🇹', Mexico: '🇲🇽', Brazil: '🇧🇷',
   'United Arab Emirates': '🇦🇪', Qatar: '🇶🇦', France: '🇫🇷',
   Thailand: '🇹🇭', Portugal: '🇵🇹',
+  USA: '🇺🇸', UAE: '🇦🇪', Turkey: '🇹🇷', Malaysia: '🇲🇾',
 }
 
 const MONTH_NAMES = [

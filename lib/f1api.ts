@@ -10,13 +10,20 @@ import { SEASON } from '@/lib/site'
 import { STATIC_CALENDARS } from '@/lib/calendars'
 import { collectPages } from '@/lib/paginate'
 import { fetchJsonWithRetry } from '@/lib/retryFetch'
+import { createThrottle } from '@/lib/throttle'
 import { isSeasonComplete, nextSeason } from '@/lib/season'
 
 const BASE = 'https://api.jolpi.ca/ergast/f1'
 const REVALIDATE = 3600 // 1 hour
 
+// Jolpica allows bursts of ~4 requests/second; pace this process to match.
+const throttle = createThrottle({ maxConcurrent: 4, minSpacingMs: 250 })
+
 async function getJson<T>(path: string): Promise<T | null> {
-  return fetchJsonWithRetry<T>((url) => fetch(url, { next: { revalidate: REVALIDATE } }), `${BASE}/${path}`)
+  return fetchJsonWithRetry<T>(
+    (url) => throttle(() => fetch(url, { next: { revalidate: REVALIDATE } })),
+    `${BASE}/${path}`,
+  )
 }
 
 // ── Types ──────────────────────────────────────────────────────────────────
