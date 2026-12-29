@@ -16,12 +16,22 @@ import { isSeasonComplete, nextSeason } from '@/lib/season'
 const BASE = 'https://api.jolpi.ca/ergast/f1'
 const REVALIDATE = 3600 // 1 hour
 
+// Jolpica's edge rejects Node's default "node" User-Agent with a 403 on some
+// endpoints (constructor standings, results pages), so send a generic one.
+const USER_AGENT = 'Mozilla/5.0 (compatible; f1-data-client/1.0)'
+
 // Jolpica allows bursts of ~4 requests/second; pace this process to match.
 const throttle = createThrottle({ maxConcurrent: 4, minSpacingMs: 250 })
 
+// Finished seasons never change, so cache them for a week instead of an hour —
+// the /results archive alone is ~65 requests, and it shouldn't refetch hourly.
+const PAST_SEASON_REVALIDATE = 7 * 24 * 3600
+
 async function getJson<T>(path: string): Promise<T | null> {
+  const year = path.match(/^(\d{4})\//)?.[1]
+  const revalidate = year && Number(year) < Number(SEASON) ? PAST_SEASON_REVALIDATE : REVALIDATE
   return fetchJsonWithRetry<T>(
-    (url) => throttle(() => fetch(url, { next: { revalidate: REVALIDATE } })),
+    (url) => throttle(() => fetch(url, { headers: { 'User-Agent': USER_AGENT }, next: { revalidate } })),
     `${BASE}/${path}`,
   )
 }

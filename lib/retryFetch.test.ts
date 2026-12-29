@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { fetchJsonWithRetry } from './retryFetch.ts'
+import { fetchJsonWithRetry, retryDelayMs } from './retryFetch.ts'
 
 const res = (status: number, body: unknown = {}) => ({ ok: status < 400, status, json: async () => body })
 
@@ -35,4 +35,16 @@ test('gives up after the last attempt, including on network errors', async () =>
   const out = await fetchJsonWithRetry(async () => { calls++; throw new Error('net') }, 'https://x/a.json', { attempts: 3, delayMs: 0 })
   assert.equal(out, null)
   assert.equal(calls, 3)
+})
+
+test('retryDelayMs grows with each attempt and adds jitter', () => {
+  assert.equal(retryDelayMs(1, 1000, null, () => 0), 1000)
+  assert.equal(retryDelayMs(2, 1000, null, () => 0), 2000)
+  assert.equal(retryDelayMs(2, 1000, null, () => 0.5), 2500)
+})
+
+test('retryDelayMs honours a Retry-After header, capped at 10 seconds', () => {
+  assert.equal(retryDelayMs(1, 1000, '3', () => 0), 3000)
+  assert.equal(retryDelayMs(1, 1000, '60', () => 0), 10000)
+  assert.equal(retryDelayMs(1, 1000, 'soon', () => 0), 1000)
 })

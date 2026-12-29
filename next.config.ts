@@ -34,6 +34,9 @@ const securityHeaders = [
 ]
 
 const nextConfig: NextConfig = {
+  // Pages that read the F1 API pace and retry their requests (Jolpica rate-limits
+  // bursts), so a cold build of /results can need more than the default 60 s.
+  staticPageGenerationTimeout: 180,
   reactStrictMode: true,
   turbopack: {
     root: path.resolve(__dirname),
