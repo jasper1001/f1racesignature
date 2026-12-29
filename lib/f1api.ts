@@ -9,19 +9,14 @@
 import { SEASON } from '@/lib/site'
 import { STATIC_CALENDARS } from '@/lib/calendars'
 import { collectPages } from '@/lib/paginate'
+import { fetchJsonWithRetry } from '@/lib/retryFetch'
 import { isSeasonComplete, nextSeason } from '@/lib/season'
 
 const BASE = 'https://api.jolpi.ca/ergast/f1'
 const REVALIDATE = 3600 // 1 hour
 
 async function getJson<T>(path: string): Promise<T | null> {
-  try {
-    const res = await fetch(`${BASE}/${path}`, { next: { revalidate: REVALIDATE } })
-    if (!res.ok) return null
-    return (await res.json()) as T
-  } catch {
-    return null
-  }
+  return fetchJsonWithRetry<T>((url) => fetch(url, { next: { revalidate: REVALIDATE } }), `${BASE}/${path}`)
 }
 
 // ── Types ──────────────────────────────────────────────────────────────────

@@ -23,11 +23,12 @@ const raceShortName = (r: Race) => r.raceName.replace(/\s*Grand Prix\s*/i, '').t
  * card once the final round has finished.
  */
 export function SeasonCompleteHero({ season, rounds, standings, constructorChampion, next, reviewHref }: Props) {
-  const champ = standings[0]
-  if (!champ) return null
-  const team = champ.Constructors[champ.Constructors.length - 1]
+  // Standings can be briefly unavailable (API hiccup); the hero still renders —
+  // a plain "season complete" headline plus the next-season card.
+  const champ = standings[0] as DriverStanding | undefined
+  const team = champ?.Constructors[champ.Constructors.length - 1]
   const color = teamColor(team?.constructorId ?? '')
-  const margin = standings[1] ? Number(champ.points) - Number(standings[1].points) : null
+  const margin = champ && standings[1] ? Number(champ.points) - Number(standings[1].points) : null
 
   const opener = next?.races[0]
   const openerStart = opener
@@ -50,6 +51,26 @@ export function SeasonCompleteHero({ season, rounds, standings, constructorChamp
       <div className="relative max-w-7xl mx-auto px-6 py-10 lg:py-12">
         <div className="grid grid-cols-1 lg:grid-cols-[1.05fr_0.95fr] gap-8 lg:gap-12">
           {/* ── Left: the champion ── */}
+          {!champ ? (
+            <div>
+              <p className="text-[#d4a017] text-[11px] font-mono uppercase tracking-[0.2em] mb-4">Season complete · {rounds} rounds</p>
+              <h1 className="text-white font-display leading-[0.95] mb-6" style={{ fontSize: 'clamp(2.5rem, 8vw, 4.5rem)' }}>
+                The {season} season is complete<span className="text-[#d4a017]">.</span>
+              </h1>
+              <div className="flex flex-wrap items-center gap-3">
+                <Link href="/results" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#d4a017] text-black text-sm font-semibold hover:bg-[#e8b84b] transition-colors">
+                  Final {season} standings
+                  <ArrowRightIcon size={14} strokeWidth={1.5} />
+                </Link>
+                {reviewHref && (
+                  <Link href={reviewHref} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/5 text-white text-sm font-medium border border-white/10 hover:bg-white/8 transition-colors">
+                    {season} season review
+                    <ArrowRightIcon size={14} strokeWidth={1.5} />
+                  </Link>
+                )}
+              </div>
+            </div>
+          ) : (
           <div>
             <div className="flex items-center justify-between mb-4">
               <p className="text-[#d4a017] text-[11px] font-mono uppercase tracking-[0.2em]">{season} World Champion</p>
@@ -131,6 +152,7 @@ export function SeasonCompleteHero({ season, rounds, standings, constructorChamp
               </Link>
             </div>
           </div>
+          )}
 
           {/* ── Right: next season ── */}
           {next && opener && openerStart && (
