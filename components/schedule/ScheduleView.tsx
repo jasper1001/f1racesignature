@@ -66,7 +66,7 @@ function getTzAbbr(tz: string): string {
 }
 
 function formatTime(date: string, time?: string, tz: string = 'UTC'): { day: string; clock: string } {
-  const iso = time ? `${date}T${time}` : `${date}T00:00:00Z`
+  const iso = time ? `${date}T${time}` : `${date}T12:00:00Z` // noon UTC keeps the date stable in every timezone
   const d = new Date(iso)
   const day = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: tz }).format(d)
   const clock = time

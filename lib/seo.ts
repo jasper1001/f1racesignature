@@ -93,7 +93,7 @@ export function scheduleFaqs(races: Race[], season: string): FaqItem[] {
     },
     {
       q: 'Where does the F1 schedule data come from?',
-      a: 'Live timing data from the Jolpica F1 API (the maintained successor to Ergast), refreshed hourly.',
+      a: 'Timing data from the Jolpica F1 API (the maintained successor to Ergast), refreshed hourly. Before a new season appears there, the race dates come from the calendar announced by Formula 1 and the FIA, and session times show as TBC.',
     },
   ]
 }

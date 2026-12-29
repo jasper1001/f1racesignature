@@ -4,14 +4,16 @@ import { Footer } from '@/components/layout/Footer'
 import { ScheduleView } from '@/components/schedule/ScheduleView'
 import { FaqSection } from '@/components/seo/FaqSection'
 import { ShareCardButton } from '@/components/ShareCardButton'
-import { getSchedule, getSeason } from '@/lib/f1api'
+import { getDisplaySchedule } from '@/lib/f1api'
+import { CALENDAR_NOTES } from '@/lib/calendars'
+import { ScheduleNotice } from '@/components/schedule/ScheduleNotice'
 import { buildScheduleCard, scheduleShareText } from '@/lib/scheduleCard'
 import { SITE_URL, raceSportsEvent, faqPageJsonLd, scheduleFaqs } from '@/lib/seo'
 
 export const revalidate = 3600
 
 export async function generateMetadata(): Promise<Metadata> {
-  const season = await getSeason()
+  const { season } = await getDisplaySchedule()
   const title = `F1 ${season} Race Schedule — All Session Times by Timezone`
   const description = `F1 ${season} race schedule with session times — view every Grand Prix, qualifying and sprint timetable in your local timezone. Updated for every race weekend.`
   return {
@@ -42,7 +44,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function SchedulePage() {
-  const [season, races] = await Promise.all([getSeason(), getSchedule()])
+  const { season, races, isNext, timesTbc } = await getDisplaySchedule()
+  const notes = CALENDAR_NOTES[season] ?? []
 
   const faqs = scheduleFaqs(races, season)
 
@@ -115,6 +118,7 @@ export default async function SchedulePage() {
 
         {/* Schedule */}
         <div className="max-w-screen-xl mx-auto px-4 sm:px-6 py-10">
+          <ScheduleNotice season={season} isNext={isNext} timesTbc={timesTbc} notes={notes} />
           <ScheduleView races={races} />
         </div>
 

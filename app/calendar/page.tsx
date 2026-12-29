@@ -2,7 +2,9 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
-import { getSeason, getSchedule, formatRaceDate } from '@/lib/f1api'
+import { getDisplaySchedule, formatRaceDate } from '@/lib/f1api'
+import { CALENDAR_NOTES } from '@/lib/calendars'
+import { ScheduleNotice } from '@/components/schedule/ScheduleNotice'
 import type { Race } from '@/lib/f1api'
 import { googleCalUrl, buildSeasonIcs, icsDataUri } from '@/lib/calendar'
 import { ShareCardButton } from '@/components/ShareCardButton'
@@ -30,7 +32,7 @@ const MONTH_NAMES = [
 const WEEKDAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su']
 
 export async function generateMetadata(): Promise<Metadata> {
-  const season = await getSeason()
+  const { season } = await getDisplaySchedule()
   const title = `F1 ${season} Calendar — Every Grand Prix Date`
   const description = `The complete ${season} Formula 1 calendar at a glance — every Grand Prix on a month-by-month grid, with one-click "Add to Google Calendar" for any race plus a full-season .ics download for Apple Calendar and Outlook.`
   return {
@@ -78,7 +80,8 @@ function seasonMonths(races: Race[]): { year: number; month: number }[] {
 }
 
 export default async function CalendarPage() {
-  const [season, races] = await Promise.all([getSeason(), getSchedule()])
+  const { season, races, isNext, timesTbc } = await getDisplaySchedule()
+  const notes = CALENDAR_NOTES[season] ?? []
 
   const byDate = new Map<string, Race>()
   for (const r of races) byDate.set(r.date, r)
@@ -170,6 +173,12 @@ export default async function CalendarPage() {
             </div>
           )}
         </div>
+
+        {(isNext || timesTbc || notes.length > 0) && (
+          <div className="max-w-screen-lg mx-auto px-4 sm:px-6 pt-8">
+            <ScheduleNotice season={season} isNext={isNext} timesTbc={timesTbc} notes={notes} />
+          </div>
+        )}
 
         <div className="max-w-screen-lg mx-auto px-4 sm:px-6 py-10 space-y-10">
           {races.length === 0 ? (
