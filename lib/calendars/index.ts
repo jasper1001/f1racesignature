@@ -8,6 +8,11 @@ export const STATIC_CALENDARS: Record<string, Race[]> = {
   '2027': CALENDAR_2027,
 }
 
+/** Pre-season testing, as announced with each calendar. */
+export const PRESEASON_TESTING: Record<string, string> = {
+  '2027': 'Bahrain, 24–27 February',
+}
+
 /** Caveats published with a calendar (shown under the schedule). */
 export const CALENDAR_NOTES: Record<string, string[]> = {
   '2027': NOTES_2027,

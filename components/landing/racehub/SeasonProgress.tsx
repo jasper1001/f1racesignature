@@ -20,9 +20,9 @@ export function SeasonProgress({ races }: { races: Race[] }) {
           <div className="flex items-center gap-4 shrink-0">
             <span className="text-[#e8002d] text-5xl font-display font-bold leading-none tabular-nums">{pct}%</span>
             <div>
-              <p className="text-white font-semibold text-sm">{SEASON} Season</p>
-              <p className="text-white/50 text-xs font-mono mt-0.5">
-                {done} of {total} rounds complete · {toGo} to go
+              <p className="text-white font-semibold text-sm">{SEASON} Season{toGo === 0 && ' complete'}</p>
+              <p className="text-white/60 text-xs font-mono mt-0.5">
+                {toGo === 0 ? `All ${total} rounds run` : `${done} of ${total} rounds complete · ${toGo} to go`}
               </p>
             </div>
           </div>

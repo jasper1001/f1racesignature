@@ -1,8 +1,14 @@
-import { getSchedule } from '@/lib/f1api'
+import { getConstructorStandings, getDriverStandings, getSchedule } from '@/lib/f1api'
 import { getAllRaces } from '@/lib/serverData'
 import { circuitFacts, circuitTz } from '@/lib/circuitFacts'
+import { CALENDAR_NOTES, PRESEASON_TESTING } from '@/lib/calendars'
+import { getArticle } from '@/lib/articles'
+import { isSeasonComplete, nextSeason } from '@/lib/season'
+import { SEASON } from '@/lib/site'
 import { NextRaceHero } from './NextRaceHero'
 import { SeasonProgress } from './SeasonProgress'
+import { SeasonCompleteHero } from './SeasonCompleteHero'
+import { NextSeasonStrip } from './NextSeasonStrip'
 
 // Jolpica/Ergast circuitId → our internal circuit id, for linking the "create a
 // poster" CTA to a matching historic drive in the Studio.
@@ -16,12 +22,42 @@ const CIRCUIT_MAP: Record<string, string> = {
 const HOUR = 3_600_000
 const RACE_BUFFER = 4 * HOUR // treat a race as "current" until ~4h after start
 
-/** The race hub: the NEXT RACE hero card + the season progress strip. */
+/** Off-season: champion hero + completed progress strip + next season's calendar. */
+async function OffSeasonHub({ schedule }: { schedule: Awaited<ReturnType<typeof getSchedule>> }) {
+  const upcomingSeason = nextSeason(SEASON)
+  const [{ standings }, constructors, nextRaces] = await Promise.all([
+    getDriverStandings(),
+    getConstructorStandings(),
+    getSchedule(upcomingSeason),
+  ])
+  const reviewSlug = `f1-${SEASON}-season-review`
+  const next = nextRaces.length > 0
+    ? { season: upcomingSeason, races: nextRaces, testing: PRESEASON_TESTING[upcomingSeason] }
+    : null
+
+  return (
+    <>
+      <SeasonCompleteHero
+        season={SEASON}
+        rounds={schedule.length}
+        standings={standings}
+        constructorChampion={constructors[0] ?? null}
+        next={next}
+        reviewHref={getArticle(reviewSlug) ? `/blog/${reviewSlug}` : undefined}
+      />
+      <SeasonProgress races={schedule} />
+      {next && <NextSeasonStrip season={next.season} races={next.races} notes={CALENDAR_NOTES[next.season]} />}
+    </>
+  )
+}
+
+/** The race hub: the NEXT RACE hero card + the season progress strip (or, between seasons, the off-season hub). */
 export async function RaceHub() {
   const schedule = await getSchedule()
   if (schedule.length === 0) return null
 
   const now = Date.now()
+  if (isSeasonComplete(schedule, now)) return <OffSeasonHub schedule={schedule} />
   const withTs = schedule.map((r) => ({
     race: r,
     ts: new Date(`${r.date}T${r.time ?? '14:00:00Z'}`).getTime(),

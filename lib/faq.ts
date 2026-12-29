@@ -17,8 +17,8 @@ export const FAQ_ITEMS: FaqItem[] = [
     a: 'Twelve drivers and over twenty races. Icons including Ayrton Senna, Lewis Hamilton, Michael Schumacher, Max Verstappen, Alain Prost, Niki Lauda, Fernando Alonso, and Sebastian Vettel, plus modern stars Charles Leclerc, Lando Norris, George Russell, and Carlos Sainz — across legendary drives like Monaco 1984, Silverstone 2020, Leclerc\'s home win at Monaco 2024, Norris\' maiden win at Miami 2024, and Abu Dhabi 2021.',
   },
   {
-    q: 'Can I see the live 2026 F1 season standings?',
-    a: 'Yes. The 2026 Season page shows live driver standings, constructor standings, the most recent race result, and the full race calendar — pulled from official F1 timing data and updated automatically throughout the season.',
+    q: 'Can I see the F1 standings, race results and calendar?',
+    a: 'Yes. The Season page shows the driver and constructor standings and every race result, and the Schedule page lists every Grand Prix with session times in your timezone. It is real F1 timing data, updated automatically after each race — and between seasons the Schedule shows the next season\'s calendar as soon as it is announced.',
   },
   {
     q: 'What visualizations are available?',

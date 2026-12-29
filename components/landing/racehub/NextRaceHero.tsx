@@ -93,7 +93,8 @@ export function NextRaceHero({ race, round, totalRounds, facts, trackTz, posterH
   const title = race.raceName.replace(/\s*Grand Prix\s*/i, '').trim() || race.raceName
   const sessions = buildSessions(race)
 
-  const raceTs = new Date(race.time ? `${race.date}T${race.time}` : `${race.date}T14:00:00Z`).getTime()
+  // Without a published start time, count down to the start of race day (UTC).
+  const raceTs = new Date(race.time ? `${race.date}T${race.time}` : `${race.date}T00:00:00Z`).getTime()
   const remaining = Math.max(0, raceTs - now)
   const total = Math.floor(remaining / 1000)
   const cd = {
@@ -169,7 +170,9 @@ export function NextRaceHero({ race, round, totalRounds, facts, trackTz, posterH
             )}
 
             {/* Countdown */}
-            <p className="text-white/45 text-[10px] font-mono uppercase tracking-widest mb-2.5">Lights out in</p>
+            <p className="text-white/45 text-[10px] font-mono uppercase tracking-widest mb-2.5">
+              {race.time ? 'Lights out in' : 'Race day in · start time TBC'}
+            </p>
             <div className="grid grid-cols-4 gap-2.5 max-w-md mb-7">
               <CountdownBox value={mounted ? String(cd.d) : '—'} label="Days" />
               <CountdownBox value={mounted ? pad(cd.h) : '—'} label="Hours" />

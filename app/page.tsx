@@ -15,6 +15,8 @@ import { GridOverlay } from '@/components/ui/GridOverlay'
 import { FAQ_ITEMS } from '@/lib/faq'
 import { ARTICLES } from '@/lib/articles'
 import { getAllDrivers } from '@/lib/serverData'
+import { getSchedule } from '@/lib/f1api'
+import { isSeasonComplete } from '@/lib/season'
 import { SEASON } from '@/lib/site'
 
 export const metadata: Metadata = {
@@ -33,7 +35,8 @@ const faqJsonLd = {
   })),
 }
 
-export default function HomePage() {
+export default async function HomePage() {
+  const seasonOver = isSeasonComplete(await getSchedule(), Date.now())
   const recentArticles = [...ARTICLES]
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
     .slice(0, 3)
@@ -186,12 +189,12 @@ export default function HomePage() {
               read our{' '}
               <Link href="/blog" className="text-[#d4a017] hover:underline">F1 articles and analysis</Link>,
               or follow the{' '}
-              <Link href="/results" className="text-[#d4a017] hover:underline">live {SEASON} F1 season standings</Link>.
+              <Link href="/results" className="text-[#d4a017] hover:underline">{seasonOver ? `final ${SEASON} F1 standings` : `live ${SEASON} F1 season standings`}</Link>.
             </p>
           </div>
         </section>
 
-        {/* Live 2026 Standings teaser */}
+        {/* Season standings teaser — "Live Now" in season, "Final standings" after the last round */}
         <section className="py-12 md:py-14 border-t border-[#0f0f0f]">
           <div className="max-w-7xl mx-auto px-6">
             <Link
@@ -201,19 +204,35 @@ export default function HomePage() {
               <GridOverlay />
               <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-5">
                 <div>
-                  <div className="flex items-center gap-2 mb-2">
-                    <span className="w-2 h-2 rounded-full bg-[#38b000] animate-pulse" />
-                    <span className="text-[#38b000] text-xs font-medium uppercase tracking-widest">Live Now</span>
-                  </div>
-                  <h2
-                    className="text-2xl md:text-3xl text-white font-display"
-                  >
-                    Follow the {SEASON} F1 Season
-                  </h2>
-                  <p className="text-white/65 text-sm mt-2 max-w-md">
-                    Live driver and constructor standings, latest race results, and the full calendar —
-                    real F1 data, updated automatically.
-                  </p>
+                  {seasonOver ? (
+                    <>
+                      <div className="flex items-center gap-2 mb-2">
+                        <span className="w-2 h-2 rounded-full bg-[#d4a017]" />
+                        <span className="text-[#d4a017] text-xs font-medium uppercase tracking-widest">Season Complete</span>
+                      </div>
+                      <h2 className="text-2xl md:text-3xl text-white font-display">
+                        The Final {SEASON} Standings
+                      </h2>
+                      <p className="text-white/65 text-sm mt-2 max-w-md">
+                        The final driver and constructor tables and every race result of the {SEASON} season —
+                        real F1 data.
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <div className="flex items-center gap-2 mb-2">
+                        <span className="w-2 h-2 rounded-full bg-[#38b000] animate-pulse" />
+                        <span className="text-[#38b000] text-xs font-medium uppercase tracking-widest">Live Now</span>
+                      </div>
+                      <h2 className="text-2xl md:text-3xl text-white font-display">
+                        Follow the {SEASON} F1 Season
+                      </h2>
+                      <p className="text-white/65 text-sm mt-2 max-w-md">
+                        Live driver and constructor standings, latest race results, and the full calendar —
+                        real F1 data, updated automatically.
+                      </p>
+                    </>
+                  )}
                 </div>
                 <span className="inline-flex items-center gap-2 px-5 py-3 bg-white/5 text-white font-medium rounded-xl border border-white/10 group-hover:bg-[#d4a017] group-hover:text-black group-hover:border-[#d4a017] transition-all whitespace-nowrap self-start">
                   View Standings

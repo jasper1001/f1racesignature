@@ -1,4 +1,5 @@
-import { getDriverStandings, getSeasonDriverBreakdowns, teamColor } from '@/lib/f1api'
+import { getDriverStandings, getSchedule, getSeasonDriverBreakdowns, teamColor } from '@/lib/f1api'
+import { isSeasonComplete } from '@/lib/season'
 import { SEASON } from '@/lib/site'
 import { SectionHeader } from '@/components/landing/SectionHeader'
 import { TitleRaceChart, type TitleSeries } from './TitleRaceChart'
@@ -7,10 +8,12 @@ const LINES = 5 // top-N championship contenders to plot
 
 /** "The Title Race" — cumulative championship points by round for the top drivers. */
 export async function TitleRaceSection() {
-  const [{ standings }, breakdowns] = await Promise.all([
+  const [{ standings }, breakdowns, schedule] = await Promise.all([
     getDriverStandings(),
     getSeasonDriverBreakdowns(SEASON),
+    getSchedule(),
   ])
+  const final = isSeasonComplete(schedule, Date.now())
 
   if (standings.length === 0 || Object.keys(breakdowns).length === 0) return null
 
@@ -43,8 +46,8 @@ export async function TitleRaceSection() {
     <section className="py-12 md:py-14 border-t border-[#0f0f0f]">
       <div className="max-w-7xl mx-auto px-6">
         <SectionHeader
-          kicker={`${SEASON} Championship`}
-          title="The Title Race"
+          kicker={`${SEASON} Championship${final ? ' · Final' : ''}`}
+          title={final ? 'How the Title Was Won' : 'The Title Race'}
           link={{ href: '/results', label: 'Full standings' }}
           className="mb-8"
         />

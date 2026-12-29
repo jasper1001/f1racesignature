@@ -34,3 +34,16 @@ export function isSeasonComplete(races: Race[], now: number): boolean {
   const last = Math.max(...races.map(raceStartMs))
   return now > last + RACE_FINISH_BUFFER
 }
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+
+/** "12–14 Mar" / "30 Apr – 2 May" — first practice to race day (UTC dates). */
+export function weekendLabel(race: Race): string {
+  const end = new Date(`${race.date}T12:00:00Z`)
+  const startIso = race.FirstPractice?.date
+  const fmt = (d: Date) => `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`
+  if (!startIso || startIso === race.date) return fmt(end)
+  const start = new Date(`${startIso}T12:00:00Z`)
+  if (start.getUTCMonth() === end.getUTCMonth()) return `${start.getUTCDate()}–${fmt(end)}`
+  return `${fmt(start)} – ${fmt(end)}`
+}

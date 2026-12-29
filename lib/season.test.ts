@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { seasonForDate, isSeasonComplete, nextSeason, raceStartMs } from './season.ts'
+import { seasonForDate, isSeasonComplete, nextSeason, raceStartMs, weekendLabel } from './season.ts'
 import type { Race } from './f1api.ts'
 
 const race = (date: string, time?: string): Race => ({
@@ -37,4 +37,11 @@ test('raceStartMs assumes 14:00 UTC when the race time is not published', () => 
 
 test('nextSeason increments the year', () => {
   assert.equal(nextSeason('2026'), '2027')
+})
+
+test('weekendLabel spans first practice to race day', () => {
+  const r = (fp1: string, date: string): Race => ({ ...race(date), FirstPractice: { date: fp1 } })
+  assert.equal(weekendLabel(r('2027-03-12', '2027-03-14')), '12–14 Mar')
+  assert.equal(weekendLabel(r('2027-04-30', '2027-05-02')), '30 Apr – 2 May')
+  assert.equal(weekendLabel(race('2027-03-14')), '14 Mar')
 })
