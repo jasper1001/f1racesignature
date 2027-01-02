@@ -3,13 +3,19 @@
  * All data returned here is REAL, sourced from official F1 timing — nothing
  * is hardcoded. Responses are revalidated hourly via Next.js fetch caching.
  *
+ * A request that still fails after its retries THROWS (UpstreamDataError) rather
+ * than returning empty data: the build fails instead of shipping blank sections,
+ * and an hourly re-render keeps the last good page. An empty list from a
+ * successful response (e.g. no standings before the season) is real and passes.
+ *
  * Docs: https://github.com/jolpica/jolpica-f1
  */
 
 import { SEASON } from '@/lib/site'
 import { STATIC_CALENDARS } from '@/lib/calendars'
+import pastSeasonsSnapshot from '@/lib/pastSeasons.json'
 import { collectPages } from '@/lib/paginate'
-import { fetchJsonWithRetry } from '@/lib/retryFetch'
+import { fetchJsonOrThrow, UpstreamDataError } from '@/lib/retryFetch'
 import { createThrottle } from '@/lib/throttle'
 import { isSeasonComplete, nextSeason } from '@/lib/season'
 
@@ -27,12 +33,16 @@ const throttle = createThrottle({ maxConcurrent: 4, minSpacingMs: 250 })
 // the /results archive alone is ~65 requests, and it shouldn't refetch hourly.
 const PAST_SEASON_REVALIDATE = 7 * 24 * 3600
 
-async function getJson<T>(path: string): Promise<T | null> {
+// Every Jolpica response is wrapped in an MRData envelope; anything else is an error page.
+const hasEnvelope = (data: unknown) => typeof data === 'object' && data !== null && 'MRData' in data
+
+async function getJson<T>(path: string): Promise<T> {
   const year = path.match(/^(\d{4})\//)?.[1]
   const revalidate = year && Number(year) < Number(SEASON) ? PAST_SEASON_REVALIDATE : REVALIDATE
-  return fetchJsonWithRetry<T>(
+  return fetchJsonOrThrow<T>(
     (url) => throttle(() => fetch(url, { headers: { 'User-Agent': USER_AGENT }, next: { revalidate } })),
     `${BASE}/${path}`,
+    hasEnvelope,
   )
 }
 
@@ -289,7 +299,15 @@ export interface PastSeason {
   podiums: RacePodium[]
 }
 
+// Finished seasons, saved once by scripts/snapshot-past-seasons.mjs (each checked
+// complete). Reading them from the repo keeps ~65 Jolpica calls out of every
+// build; Vercel's build machines were rate-limited on them and the /results
+// archive shipped with blank seasons. Seasons not in the snapshot are fetched.
+const PAST_SEASONS = pastSeasonsSnapshot as unknown as Record<string, PastSeason>
+
 export async function getPastSeason(year: string): Promise<PastSeason> {
+  const saved = PAST_SEASONS[year]
+  if (saved) return saved
   const [driverData, constructorData, podiums] = await Promise.all([
     getJson<{ MRData: { StandingsTable: { StandingsLists: { DriverStandings: DriverStanding[] }[] } } }>(
       `${year}/driverStandings.json`,
@@ -338,18 +356,19 @@ function isDnf(positionText: string | undefined, status: string): boolean {
 }
 
 // Fetch every result row for a season, one page at a time (Jolpica caps limit at
-// 100 and rate-limits bursts). Returns null when any page couldn't be fetched, so
-// callers never present a partial season as the whole thing.
+// 100 and rate-limits bursts). Throws when any page couldn't be fetched, so a
+// partial season is never presented as the whole thing.
 async function fetchAllResultRaces(
   endpoint: 'results' | 'sprint',
   year: string,
-): Promise<Race[] | null> {
+): Promise<Race[]> {
   type ApiPage = { MRData: { total: string; RaceTable: { Races: Race[] } } }
   const { items, complete } = await collectPages(async (offset) => {
     const page = await getJson<ApiPage>(`${year}/${endpoint}.json?limit=100&offset=${offset}`)
     return page ? { total: Number(page.MRData.total) || 0, items: page.MRData.RaceTable.Races ?? [] } : null
   }, 100)
-  return complete ? items : null
+  if (!complete) throw new UpstreamDataError(`Incomplete ${year} ${endpoint} results from Jolpica`)
+  return items
 }
 
 // Build a map of driverId → their round-by-round scoring for the season. Includes
@@ -362,7 +381,6 @@ export async function getSeasonDriverBreakdowns(
     fetchAllResultRaces('results', year),
     fetchAllResultRaces('sprint', year),
   ])
-  if (!raceRaces || !sprintRaces) return {}
 
   const byDriver = new Map<string, Map<string, DriverRaceEntry>>()
 

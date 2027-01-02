@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { fetchJsonWithRetry, retryDelayMs } from './retryFetch.ts'
+import { fetchJsonOrThrow, fetchJsonWithRetry, retryDelayMs, UpstreamDataError } from './retryFetch.ts'
 
 const res = (status: number, body: unknown = {}) => ({ ok: status < 400, status, json: async () => body })
 
@@ -47,4 +47,21 @@ test('retryDelayMs honours a Retry-After header, capped at 10 seconds', () => {
   assert.equal(retryDelayMs(1, 1000, '3', () => 0), 3000)
   assert.equal(retryDelayMs(1, 1000, '60', () => 0), 10000)
   assert.equal(retryDelayMs(1, 1000, 'soon', () => 0), 1000)
+})
+
+test('fetchJsonOrThrow throws UpstreamDataError once retries are exhausted', async () => {
+  await assert.rejects(
+    fetchJsonOrThrow(async () => res(503), 'https://x/a.json', undefined, { attempts: 2, delayMs: 0 }),
+    UpstreamDataError,
+  )
+})
+
+test('fetchJsonOrThrow throws on a malformed body and passes a valid (even empty) one', async () => {
+  const hasEnvelope = (d: unknown) => typeof d === 'object' && d !== null && 'MRData' in d
+  await assert.rejects(
+    fetchJsonOrThrow(async () => res(200, { error: 'x' }), 'https://x/a.json', hasEnvelope, { attempts: 1, delayMs: 0 }),
+    UpstreamDataError,
+  )
+  const empty = { MRData: { RaceTable: { Races: [] } } }
+  assert.deepEqual(await fetchJsonOrThrow(async () => res(200, empty), 'https://x/a.json', hasEnvelope, { attempts: 1, delayMs: 0 }), empty)
 })
