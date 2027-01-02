@@ -51,3 +51,27 @@ export async function fetchJsonWithRetry<T>(
   }
   return null
 }
+
+/**
+ * Thrown when upstream data can't be fetched (or comes back malformed). Pages that
+ * read the F1 API are statically generated with ISR, so throwing is the safe
+ * failure: during `next build` it fails the build (production keeps the previous
+ * deployment), and during a background revalidation Next.js keeps serving the
+ * last good page. Returning null instead used to render empty sections.
+ */
+export class UpstreamDataError extends Error {
+  name = 'UpstreamDataError'
+}
+
+/** Like fetchJsonWithRetry, but throws UpstreamDataError instead of returning null. */
+export async function fetchJsonOrThrow<T>(
+  doFetch: (url: string) => Promise<MinimalResponse>,
+  url: string,
+  isValid: (data: unknown) => boolean = () => true,
+  opts?: { attempts: number; delayMs: number },
+): Promise<T> {
+  const data = await fetchJsonWithRetry<T>(doFetch, url, opts)
+  if (data === null) throw new UpstreamDataError(`Upstream request failed after retries: ${url}`)
+  if (!isValid(data)) throw new UpstreamDataError(`Upstream returned malformed data: ${url}`)
+  return data
+}
